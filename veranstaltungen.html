@@ -653,7 +653,20 @@
                 padding: 60px 20px;
             }
         }
-    </style>
+    
+        /* Flyer immer vollständig zeigen (Hoch- und Querformat) */
+        .event-card .card-header.has-flyer,
+        .events-grid .event-card .card-header.has-flyer {
+            height: auto;
+            aspect-ratio: 4 / 5;
+            background: #111 !important;
+            padding: 0;
+        }
+        .event-card .card-header.has-flyer .flyer-link { display: block; width: 100%; height: 100%; }
+        .event-card .card-header.has-flyer img {
+            width: 100%; height: 100%; object-fit: contain; display: block;
+        }
+</style>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -931,9 +944,9 @@
                         
                             <!-- Standard Card -->
                             <div class="event-card">
-                                <div class="card-header" style="background: linear-gradient(135deg, #F59E0Bcc 0%, #F59E0B 100%);">
+                                <div class="card-header has-flyer" style="background: linear-gradient(135deg, #F59E0Bcc 0%, #F59E0B 100%);">
                                     
-                                        <img src="/images/night-of-gospel-2026.jpg" alt="A Night of Gospel – Newness of Life Mainz" style="">
+                                        <a href="/images/night-of-gospel-2026.jpg" target="_blank" rel="noopener" class="flyer-link" aria-label="Flyer groß ansehen"><img src="/images/night-of-gospel-2026.jpg" alt="A Night of Gospel – Newness of Life Mainz" loading="lazy"></a>
                                     <div class="date-badge">
                                         <span class="day">5</span>
                                         <span class="month" data-t="eventsByMonth.1.items.0.month_short" data-en="Dec">Dez</span>
@@ -975,9 +988,9 @@
                         
                             <!-- Standard Card -->
                             <div class="event-card">
-                                <div class="card-header" style="background: linear-gradient(135deg, #F59E0Bcc 0%, #F59E0B 100%);">
+                                <div class="card-header has-flyer" style="background: linear-gradient(135deg, #F59E0Bcc 0%, #F59E0B 100%);">
                                     
-                                        <img src="/images/Yellow_and_Black_Minimalist_Night_Worship_Instagram_Post.png" alt="Worship Night – Newness of Life Mainz" style="">
+                                        <a href="/images/Yellow_and_Black_Minimalist_Night_Worship_Instagram_Post.png" target="_blank" rel="noopener" class="flyer-link" aria-label="Flyer groß ansehen"><img src="/images/Yellow_and_Black_Minimalist_Night_Worship_Instagram_Post.png" alt="Worship Night – Newness of Life Mainz" loading="lazy"></a>
                                     <div class="date-badge">
                                         <span class="day">19</span>
                                         <span class="month" data-t="eventsByMonth.1.items.2.month_short" data-en="Dec">Dez</span>
