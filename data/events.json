@@ -52,6 +52,20 @@
       "location_en": "At our church"
     },
     {
+      "id": "14",
+      "title": "A Night of Gospel",
+      "date": "2026-12-05T18:00:00",
+      "location": "Hebbelstraße 56-60, 55127 Mainz",
+      "category": "special",
+      "image": "/images/night-of-gospel-2026.jpg",
+      "description": "Worship & Praise – ein Abend voller Gospel. Eintritt frei!",
+      "published": true,
+      "title_en": "A Night of Gospel",
+      "description_en": "Worship & Praise – a night full of gospel music. Free entry!",
+      "end_date": "",
+      "location_en": "Hebbelstraße 56-60, 55127 Mainz"
+    },
+    {
       "id": "12",
       "title": "Youth Hangout",
       "date": "2026-12-12T17:00:00",
