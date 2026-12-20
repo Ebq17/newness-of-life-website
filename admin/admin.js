@@ -11,6 +11,8 @@
   // Bereiche (linke Navigation)
   // ------------------------------------------------------------------
   var PAGES = [
+    { id: 'start', title: 'Übersicht', icon: 'fa-gauge-high', url: '/', files: ['data/events.json'],
+      hint: 'Das Wichtigste auf einen Blick.' },
     { id: 'home', title: 'Startseite', icon: 'fa-house', url: '/', files: ['data/homepage.json'],
       hint: 'Alles, was auf der Startseite steht.' },
     { id: 'gottesdienste', title: 'Gottesdienste', icon: 'fa-church', url: '/gottesdienste', files: ['data/pages/gottesdienste.json'],
@@ -167,7 +169,10 @@
     setLoginStatus('Einen Moment …');
     api('request-link', { email: email })
       .then(function (data) { setLoginStatus(data.message + ' Schau auch im Spam-Ordner nach.', 'ok'); })
-      .catch(function (err) { setLoginStatus(err.message, 'error'); })
+      .catch(function (err) {
+        if (/nicht fertig eingerichtet/.test(err.message)) { $('#setup-help').hidden = false; setLoginStatus('', ''); }
+        else setLoginStatus(err.message, 'error');
+      })
       .finally(function () { btn.disabled = false; });
   });
   $('#logout-btn').addEventListener('click', function () {
@@ -205,7 +210,7 @@
         if (res.files[f]) { state.files[f] = res.files[f]; state.original[f] = JSON.stringify(res.files[f]); }
       });
       state.images = res.images || [];
-      var start = (location.hash.match(/seite=([\w-]+)/) || [])[1] || 'home';
+      var start = (location.hash.match(/seite=([\w-]+)/) || [])[1] || 'start';
       openPage(start);
     }).catch(function (err) {
       $('#editor').innerHTML = '';
@@ -238,11 +243,17 @@
     $('#view-page').href = page.url;
     var editor = $('#editor');
     editor.innerHTML = '';
+    if (page.id === 'start') { renderDashboard(editor); markChanged(); window.scrollTo(0, 0); return; }
     page.files.forEach(function (file) {
       var data = state.files[file];
       if (!data) { editor.appendChild(el('div', { class: 'notice is-error', text: 'Datei fehlt: ' + file })); return; }
       if (file === 'data/events.json') renderEvents(editor, file);
-      else renderTopLevel(editor, data, file, file === 'data/pages/veranstaltungen.json' ? 'Texte der Seite' : null);
+      else if (file === 'data/pages/veranstaltungen.json') {
+        var box = el('details', { class: 'card card-collapsible' }, [el('summary', {}, [el('h2', { text: 'Texte der Veranstaltungsseite' })])]);
+        renderTopLevel(box, data, file, null);
+        editor.appendChild(box);
+      }
+      else renderTopLevel(editor, data, file, null);
     });
     markChanged();
     window.scrollTo(0, 0);
@@ -472,44 +483,124 @@
   }
 
   // ------------------------------------------------------------------
+  // Hilfen für Termine
+  // ------------------------------------------------------------------
+  var WEEKDAYS = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+  var MONTHS = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function isPast(item) { return String(item.end_date || item.date || '').slice(0, 10) < todayKey(); }
+  function niceDate(value) {
+    var v = String(value || '');
+    if (!/^\d{4}-\d{2}-\d{2}/.test(v)) return 'Ohne Datum';
+    var d = new Date(v.slice(0, 10) + 'T12:00:00');
+    var out = WEEKDAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    if (v.length >= 16) out += ' · ' + v.slice(11, 16) + ' Uhr';
+    return out;
+  }
+  function eventsData() { return state.files['data/events.json']; }
+  function categoryOf(id) {
+    return ((eventsData() || {}).categories || []).find(function (c) { return c.id === id; }) || null;
+  }
+  function newEvent() {
+    var d = new Date(Date.now() + 7 * 864e5);
+    var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var cats = eventsData().categories || [];
+    var special = cats.find(function (c) { return c.id === 'special'; }) || cats[0] || {};
+    return { id: String(Date.now()), title: '', title_en: '', date: day + 'T19:00:00', end_date: '',
+      location: 'Hebbelstraße 56-60, 55127 Mainz', location_en: 'Hebbelstraße 56-60, 55127 Mainz', category: special.id || '',
+      image: '', description: '', description_en: '', published: true };
+  }
+
+  function eventCard(item, onOpen) {
+    var cat = categoryOf(item.category);
+    var color = (cat && cat.color) || '#2350B8';
+    var thumb = el('div', { class: 'ev-thumb' + (item.image ? ' has-img' : ''), style: item.image ? '' : 'background:' + color });
+    if (item.image) thumb.appendChild(el('img', { src: imgSrc(item.image), alt: '', loading: 'lazy' }));
+    else thumb.appendChild(el('i', { class: 'fa-regular fa-image', 'aria-hidden': 'true' }));
+    var badges = el('div', { class: 'ev-badges' });
+    if (item.published === false) badges.appendChild(el('span', { class: 'badge badge-muted', text: 'Versteckt' }));
+    if (isPast(item)) badges.appendChild(el('span', { class: 'badge badge-muted', text: 'Vorbei' }));
+    if (!item.image) badges.appendChild(el('span', { class: 'badge badge-warn', text: 'Kein Flyer' }));
+    return el('button', { type: 'button', class: 'ev-card' + (isPast(item) ? ' is-past' : ''), onclick: onOpen }, [
+      thumb,
+      el('div', { class: 'ev-info' }, [
+        cat ? el('span', { class: 'ev-cat', style: 'color:' + color, text: cat.name }) : null,
+        el('strong', { class: 'ev-title', text: item.title || 'Ohne Titel' }),
+        el('span', { class: 'ev-date' }, [el('i', { class: 'fa-regular fa-clock', 'aria-hidden': 'true' }), ' ' + niceDate(item.date)]),
+        badges,
+        el('span', { class: 'ev-edit' }, [el('i', { class: 'fa-solid fa-pen', 'aria-hidden': 'true' }), ' Bearbeiten'])
+      ])
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // Übersicht
+  // ------------------------------------------------------------------
+  function renderDashboard(container) {
+    var data = eventsData();
+    var first = (state.email || '').split('@')[0];
+    container.appendChild(el('section', { class: 'hello' }, [
+      el('h2', { text: 'Hallo' + (first ? ' ' + first : '') + ' 👋' }),
+      el('p', { class: 'muted', text: 'Was möchtest du heute auf der Website ändern? Nach jeder Änderung oben rechts auf „Speichern“ klicken – nach ca. 1–2 Minuten ist alles online.' })
+    ]));
+    container.appendChild(el('div', { class: 'quick' }, [
+      quickTile('fa-calendar-plus', 'Neue Veranstaltung', 'Termin mit Flyer anlegen', function () {
+        openPage('events'); setTimeout(function () { addEvent(); }, 0);
+      }, true),
+      quickTile('fa-calendar-days', 'Alle Veranstaltungen', 'Ändern, Flyer tauschen, löschen', function () { openPage('events'); }),
+      quickTile('fa-house', 'Startseite', 'Texte und Bilder ganz oben', function () { openPage('home'); }),
+      quickTile('fa-bullhorn', 'Hinweisbalken', 'Kurze Info ganz oben auf jeder Seite', function () { openPage('global'); }),
+      quickTile('fa-church', 'Gottesdienste', 'Zeiten und Ablauf', function () { openPage('gottesdienste'); }),
+      quickTile('fa-address-card', 'Kontakt', 'Adresse, Telefon, Instagram', function () { openPage('settings'); })
+    ]));
+
+    var items = data ? (data.items || []) : [];
+    var upcoming = items.filter(function (i) { return !isPast(i); })
+      .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    var past = items.filter(isPast);
+    var card = el('section', { class: 'card' }, [el('div', { class: 'card-head' }, [
+      el('h2', { text: 'Nächste Veranstaltungen' }),
+      el('button', { type: 'button', class: 'btn btn-light btn-sm', onclick: function () { openPage('events'); } }, ['Alle ansehen ', el('i', { class: 'fa-solid fa-arrow-right' })])
+    ])]);
+    if (!upcoming.length) card.appendChild(el('p', { class: 'muted', text: 'Zurzeit ist keine Veranstaltung geplant.' }));
+    var grid = el('div', { class: 'ev-grid' });
+    upcoming.slice(0, 4).forEach(function (item) {
+      grid.appendChild(eventCard(item, function () { openPage('events'); setTimeout(function () { openEventDialog(item); }, 0); }));
+    });
+    card.appendChild(grid);
+    if (past.length) {
+      card.appendChild(el('p', { class: 'tip' }, [el('i', { class: 'fa-solid fa-broom', 'aria-hidden': 'true' }),
+        ' ' + past.length + (past.length === 1 ? ' Veranstaltung ist' : ' Veranstaltungen sind') + ' schon vorbei. Auf der Website werden sie automatisch ausgeblendet – unter „Veranstaltungen“ kannst du sie mit einem Klick löschen.']));
+    }
+    container.appendChild(card);
+  }
+
+  function quickTile(icon, title, text, onclick, primary) {
+    return el('button', { type: 'button', class: 'quick-tile' + (primary ? ' is-primary' : ''), onclick: onclick }, [
+      el('i', { class: 'fa-solid ' + icon, 'aria-hidden': 'true' }),
+      el('strong', { text: title }),
+      el('span', { text: text })
+    ]);
+  }
+
+  // ------------------------------------------------------------------
   // Veranstaltungen
   // ------------------------------------------------------------------
+  var eventsContainer = null;
+
   function renderEvents(container, file) {
+    eventsContainer = container;
     var data = state.files[file];
-    var todayKey = new Date().toISOString().slice(0, 10);
-    var card = el('section', { class: 'card' }, [
-      el('h2', { text: 'Termine' }),
-      el('p', { class: 'muted small', text: 'Neue Termine erscheinen nach dem Speichern automatisch auf der Website (sortiert nach Datum). Ohne Bild wird ein farbiges Datums-Feld angezeigt.' })
-    ]);
-    var categories = data.categories || [];
-    card.appendChild(renderList(data, 'items', file, {
-      addLabel: 'Neuen Termin anlegen',
-      sort: function (a, b) {
-        var pa = String(a.date).slice(0, 10) < todayKey, pb = String(b.date).slice(0, 10) < todayKey;
-        if (pa !== pb) return pa ? 1 : -1;
-        return pa ? String(b.date).localeCompare(String(a.date)) : String(a.date).localeCompare(String(b.date));
-      },
-      itemClass: function (item) { return String(item.date).slice(0, 10) < todayKey ? 'is-past' : ''; },
-      summary: function (item) {
-        var d = String(item.date || '');
-        var nice = d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : 'ohne Datum';
-        var past = d.slice(0, 10) < todayKey ? ' · vergangen' : '';
-        var hidden = item.published === false ? ' · versteckt' : '';
-        return nice + ' – ' + (item.title || 'Neuer Termin') + past + hidden;
-      },
-      create: function () {
-        var d = new Date(Date.now() + 7 * 864e5);
-        return { id: String(Date.now()), title: '', title_en: '', date: d.toISOString().slice(0, 10) + 'T19:00:00', end_date: '',
-          location: 'In der Gemeinde', location_en: 'At our church', category: (categories[0] || {}).id || '',
-          image: '', description: '', description_en: '', published: true };
-      }
-    }));
-    container.appendChild(card);
+    data.items = data.items || [];
+    var wrap = el('div', { class: 'events-wrap' });
+    container.appendChild(wrap);
+    drawEvents(wrap);
 
-    // Kategorie als Auswahlfeld statt Freitext
-    card.addEventListener('toggle', function () { enhanceCategories(card, categories); }, true);
-
-    var catCard = el('section', { class: 'card' }, [el('h2', { text: 'Kategorien' }),
+    var catCard = el('details', { class: 'card card-collapsible' }, [
+      el('summary', {}, [el('h2', { text: 'Kategorien (Farben der Termine)' })]),
       el('p', { class: 'muted small', text: 'Kategorien färben die Termine ein, z. B. „Jugend“ oder „Special Event“.' })]);
     catCard.appendChild(renderList(data, 'categories', file, { addLabel: 'Kategorie hinzufügen', create: function () {
       return { id: 'kategorie-' + Date.now().toString(36), name: '', name_en: '', color: '#2350B8' };
@@ -517,20 +608,155 @@
     container.appendChild(catCard);
   }
 
-  function enhanceCategories(root, categories) {
-    root.querySelectorAll('.field-text').forEach(function (f) {
-      var lab = f.querySelector('label');
-      var input = f.querySelector('input');
-      if (!lab || lab.textContent !== LABELS.category || f.dataset.enhanced) return;
-      f.dataset.enhanced = '1';
-      var sel = el('select', { id: input.id });
-      sel.appendChild(el('option', { value: '', text: '– keine –' }));
-      categories.forEach(function (c) { sel.appendChild(el('option', { value: c.id, text: c.name })); });
-      sel.value = input.value;
-      sel.addEventListener('change', function () { input.value = sel.value; input.dispatchEvent(new Event('input', { bubbles: true })); });
-      input.hidden = true;
-      f.insertBefore(sel, input);
-    });
+  function drawEvents(wrap) {
+    wrap = wrap || (eventsContainer && eventsContainer.querySelector('.events-wrap'));
+    if (!wrap) return;
+    var data = eventsData();
+    wrap.innerHTML = '';
+    var upcoming = data.items.filter(function (i) { return !isPast(i); })
+      .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    var past = data.items.filter(isPast).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+    var card = el('section', { class: 'card' }, [
+      el('div', { class: 'card-head' }, [
+        el('h2', { text: 'Kommende Veranstaltungen' }),
+        el('button', { type: 'button', class: 'btn btn-primary', onclick: addEvent }, [el('i', { class: 'fa-solid fa-plus' }), ' Neue Veranstaltung'])
+      ]),
+      el('p', { class: 'muted small', text: 'Klicke auf eine Veranstaltung, um sie zu ändern oder einen Flyer hochzuladen. Sortiert nach Datum.' })
+    ]);
+    var grid = el('div', { class: 'ev-grid' });
+    upcoming.forEach(function (item) { grid.appendChild(eventCard(item, function () { openEventDialog(item); })); });
+    grid.appendChild(el('button', { type: 'button', class: 'ev-card ev-add', onclick: addEvent }, [
+      el('i', { class: 'fa-solid fa-plus', 'aria-hidden': 'true' }), el('strong', { text: 'Neue Veranstaltung' })
+    ]));
+    card.appendChild(grid);
+    wrap.appendChild(card);
+
+    if (past.length) {
+      var pastCard = el('details', { class: 'card card-collapsible' }, [
+        el('summary', {}, [el('h2', { text: 'Vergangene Veranstaltungen (' + past.length + ')' })]),
+        el('div', { class: 'past-tools' }, [
+          el('p', { class: 'muted small', text: 'Diese Termine sind vorbei und werden auf der Website nicht mehr angezeigt.' }),
+          el('button', { type: 'button', class: 'btn btn-light danger-text', onclick: function () {
+            if (!confirm('Alle ' + past.length + ' vergangenen Veranstaltungen löschen?')) return;
+            data.items = data.items.filter(function (i) { return !isPast(i); });
+            markChanged(); drawEvents();
+            toast('Vergangene Veranstaltungen gelöscht. Jetzt „Speichern“ klicken.');
+          } }, [el('i', { class: 'fa-regular fa-trash-can' }), ' Alle vergangenen löschen'])
+        ])
+      ]);
+      var pgrid = el('div', { class: 'ev-grid' });
+      past.forEach(function (item) { pgrid.appendChild(eventCard(item, function () { openEventDialog(item); })); });
+      pastCard.appendChild(pgrid);
+      wrap.appendChild(pastCard);
+    }
+  }
+
+  function addEvent() {
+    var item = newEvent();
+    item._isNew = true;
+    openEventDialog(item);
+  }
+
+  // Bearbeiten-Fenster für eine Veranstaltung
+  function openEventDialog(item) {
+    var data = eventsData();
+    var draft = clone(item);
+    delete draft._isNew;
+    var isNew = !!item._isNew;
+    var dlg = $('#event-dialog');
+    var body = $('#event-body');
+    body.innerHTML = '';
+    $('#event-dialog-title').textContent = isNew ? 'Neue Veranstaltung' : 'Veranstaltung bearbeiten';
+
+    // Flyer
+    body.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Flyer / Bild' }), imageInput(draft, 'image', 'ev-image', { big: true })]));
+
+    function textField(key, label, opts) {
+      opts = opts || {};
+      var id = 'ev-' + key;
+      var input = opts.long ? el('textarea', { id: id, rows: '3' }) : el('input', { type: 'text', id: id });
+      input.value = draft[key] || '';
+      if (opts.placeholder) input.placeholder = opts.placeholder;
+      if (opts.required) input.required = true;
+      input.addEventListener('input', function () { draft[key] = input.value; if (opts.long) autosize(input); });
+      if (opts.long) setTimeout(function () { autosize(input); }, 0);
+      return el('div', { class: 'field' }, [el('label', { for: id, text: label }), input]);
+    }
+
+    body.appendChild(textField('title', 'Titel', { placeholder: 'z. B. A Night of Gospel', required: true }));
+
+    // Datum + Uhrzeit getrennt – einfacher als ein kombiniertes Feld
+    var d = String(draft.date || '');
+    var dateIn = el('input', { type: 'date', id: 'ev-date', value: d.slice(0, 10), required: 'required' });
+    var timeIn = el('input', { type: 'time', id: 'ev-time', value: d.slice(11, 16) || '19:00' });
+    function syncDate() { draft.date = dateIn.value ? dateIn.value + 'T' + (timeIn.value || '00:00') + ':00' : ''; }
+    dateIn.addEventListener('input', syncDate); timeIn.addEventListener('input', syncDate);
+    body.appendChild(el('div', { class: 'field-row' }, [
+      el('div', { class: 'field' }, [el('label', { for: 'ev-date', text: 'Datum' }), dateIn]),
+      el('div', { class: 'field' }, [el('label', { for: 'ev-time', text: 'Uhrzeit' }), timeIn])
+    ]));
+
+    body.appendChild(textField('location', 'Ort'));
+
+    var catSel = el('select', { id: 'ev-cat' });
+    catSel.appendChild(el('option', { value: '', text: '– keine –' }));
+    (data.categories || []).forEach(function (c) { catSel.appendChild(el('option', { value: c.id, text: c.name })); });
+    catSel.value = draft.category || '';
+    catSel.addEventListener('change', function () { draft.category = catSel.value; });
+    body.appendChild(el('div', { class: 'field' }, [el('label', { for: 'ev-cat', text: 'Kategorie' }), catSel]));
+
+    body.appendChild(textField('description', 'Beschreibung (optional)', { long: true, placeholder: 'Kurzer Text für Google und den Kalender-Eintrag' }));
+
+    var pub = el('input', { type: 'checkbox', id: 'ev-pub' });
+    pub.checked = draft.published !== false;
+    pub.addEventListener('change', function () { draft.published = pub.checked; });
+    body.appendChild(el('div', { class: 'field field-inline' }, [pub, el('label', { for: 'ev-pub', text: 'Auf der Website anzeigen' })]));
+
+    // Weitere Angaben
+    var more = el('details', { class: 'more' }, [el('summary', { text: 'Weitere Angaben (Ende, Englisch)' })]);
+    var e = String(draft.end_date || '');
+    var endIn = el('input', { type: 'datetime-local', id: 'ev-end', value: e.slice(0, 16) });
+    endIn.addEventListener('input', function () { draft.end_date = endIn.value ? endIn.value + ':00' : ''; });
+    more.appendChild(el('div', { class: 'field' }, [el('label', { for: 'ev-end', text: 'Ende (optional, z. B. bei mehrtägigen Events)' }), endIn]));
+    more.appendChild(textField('title_en', 'Titel auf Englisch'));
+    more.appendChild(textField('location_en', 'Ort auf Englisch'));
+    more.appendChild(textField('description_en', 'Beschreibung auf Englisch', { long: true }));
+    body.appendChild(more);
+
+    var foot = $('#event-foot');
+    foot.innerHTML = '';
+    if (!isNew) {
+      foot.appendChild(el('button', { type: 'button', class: 'btn btn-light danger-text', onclick: function () {
+        if (!confirm('„' + (item.title || 'Diese Veranstaltung') + '“ wirklich löschen?')) return;
+        data.items = data.items.filter(function (i) { return i !== item; });
+        dlg.close(); markChanged(); drawEvents();
+        toast('Gelöscht. Jetzt „Speichern“ klicken.');
+      } }, [el('i', { class: 'fa-regular fa-trash-can' }), ' Löschen']));
+    }
+    foot.appendChild(el('span', { class: 'spacer' }));
+    foot.appendChild(el('button', { type: 'button', class: 'btn btn-light', onclick: function () { dlg.close(); } }, ['Abbrechen']));
+    foot.appendChild(el('button', { type: 'button', class: 'btn btn-primary', onclick: function () {
+      if (!String(draft.title || '').trim()) { $('#ev-title').focus(); $('#ev-title').classList.add('is-invalid'); return; }
+      if (!dateIn.value) { dateIn.focus(); dateIn.classList.add('is-invalid'); return; }
+      if (isNew) data.items.push(draft);
+      else Object.keys(draft).forEach(function (k) { item[k] = draft[k]; });
+      data.items.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+      dlg.close(); markChanged(); drawEvents();
+      toast(isNew ? 'Veranstaltung angelegt. Jetzt oben „Speichern“ klicken.' : 'Übernommen. Jetzt oben „Speichern“ klicken.');
+    } }, [el('i', { class: 'fa-solid fa-check' }), isNew ? ' Anlegen' : ' Übernehmen']));
+
+    dlg.showModal();
+    if (isNew) setTimeout(function () { $('#ev-title').focus(); }, 50);
+  }
+
+  var toastTimer = null;
+  function toast(text) {
+    var t = $('#toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 4500);
   }
 
   // ------------------------------------------------------------------
@@ -567,23 +793,56 @@
   // ------------------------------------------------------------------
   function imgSrc(path) { return state.localPreviews[path] || path; }
 
-  function imageInput(obj, key, id) {
-    var wrap = el('div', { class: 'image-field' });
-    var preview = el('div', { class: 'image-preview' });
+  function imageInput(obj, key, id, opts) {
+    opts = opts || {};
+    var wrap = el('div', { class: 'image-field' + (opts.big ? ' is-big' : '') });
+    var preview = el('div', { class: 'image-preview drop-zone', title: 'Bild hierher ziehen' });
+    var status = el('span', { class: 'upload-note muted small', role: 'status' });
     function draw() {
       preview.innerHTML = '';
       if (obj[key]) preview.appendChild(el('img', { src: imgSrc(obj[key]), alt: '' }));
-      else preview.appendChild(el('span', { class: 'muted small', text: 'Kein Bild' }));
+      else preview.appendChild(el('span', { class: 'drop-hint' }, [el('i', { class: 'fa-solid fa-cloud-arrow-up', 'aria-hidden': 'true' }),
+        el('span', { text: opts.big ? 'Flyer hierher ziehen oder „Hochladen“ klicken' : 'Kein Bild' })]));
+    }
+    function upload(file) {
+      if (!file || !/^image\//.test(file.type)) { status.textContent = 'Bitte ein Bild (JPG, PNG, WebP) wählen.'; return; }
+      status.textContent = 'Wird hochgeladen …';
+      preview.classList.add('is-busy');
+      uploadImageFile(file).then(function (path) {
+        obj[key] = path; markChanged(); draw(); status.textContent = 'Hochgeladen ✓';
+      }).catch(function (err) { status.textContent = err.message; })
+        .finally(function () { preview.classList.remove('is-busy'); });
     }
     draw();
-    var choose = el('button', { type: 'button', class: 'btn btn-light', id: id, onclick: function () {
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      preview.addEventListener(ev, function (e) { e.preventDefault(); preview.classList.add('is-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      preview.addEventListener(ev, function (e) { e.preventDefault(); preview.classList.remove('is-over'); });
+    });
+    preview.addEventListener('drop', function (e) { upload(e.dataTransfer.files[0]); });
+
+    var fileIn = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', hidden: 'hidden' });
+    fileIn.addEventListener('change', function () { var f = fileIn.files[0]; fileIn.value = ''; upload(f); });
+    var up = el('label', { class: 'btn btn-primary', id: id }, [el('i', { class: 'fa-solid fa-upload' }), ' Hochladen', fileIn]);
+    var choose = el('button', { type: 'button', class: 'btn btn-light', onclick: function () {
       pickImage(function (path) { obj[key] = path; markChanged(); draw(); });
-    } }, [el('i', { class: 'fa-regular fa-image' }), ' Bild ändern']);
-    var remove = el('button', { type: 'button', class: 'btn btn-light', onclick: function () { obj[key] = ''; markChanged(); draw(); } },
+    } }, [el('i', { class: 'fa-regular fa-images' }), ' Vorhandenes wählen']);
+    var remove = el('button', { type: 'button', class: 'btn btn-light', onclick: function () { obj[key] = ''; markChanged(); draw(); status.textContent = ''; } },
       [el('i', { class: 'fa-regular fa-trash-can' }), ' Entfernen']);
     wrap.appendChild(preview);
-    wrap.appendChild(el('div', { class: 'image-actions' }, [choose, remove]));
+    wrap.appendChild(el('div', { class: 'image-actions' }, [up, choose, remove, status]));
     return wrap;
+  }
+
+  function uploadImageFile(file) {
+    return resizeImage(file).then(function (img) {
+      return api('upload', { name: file.name, type: img.type, data: img.data }).then(function (res) {
+        state.localPreviews[res.path] = img.data;
+        state.images.push({ path: res.path });
+        return res.path;
+      });
+    });
   }
 
   var pickCallback = null;
@@ -631,14 +890,10 @@
     if (!file) return;
     var status = $('#upload-status');
     status.textContent = 'Bild wird hochgeladen …';
-    resizeImage(file).then(function (img) {
-      return api('upload', { name: file.name, type: img.type, data: img.data }).then(function (res) {
-        state.localPreviews[res.path] = img.data;
-        state.images.push({ path: res.path });
-        status.textContent = '';
-        $('#image-dialog').close();
-        if (pickCallback) pickCallback(res.path);
-      });
+    uploadImageFile(file).then(function (path) {
+      status.textContent = '';
+      $('#image-dialog').close();
+      if (pickCallback) pickCallback(path);
     }).catch(function (err) { status.textContent = err.message; });
   });
 
@@ -654,7 +909,8 @@
     api('save', { files: files }).then(function () {
       Object.keys(files).forEach(function (f) { state.original[f] = JSON.stringify(state.files[f]); });
       markChanged();
-      setSaveStatus('Gespeichert. Die Website ist in ca. 1–2 Minuten aktualisiert.', 'ok');
+      setSaveStatus('✓ Gespeichert! In ca. 1–2 Minuten ist alles auf newnessoflife.de zu sehen.', 'ok');
+      toast('Gespeichert ✓');
     }).catch(function (err) {
       setSaveStatus(err.message, 'error');
       btn.disabled = false;

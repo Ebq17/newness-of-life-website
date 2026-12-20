@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261013">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261220">
 </head>
 <body>
   <!-- Anmeldung -->
@@ -25,6 +25,15 @@
         <button class="btn btn-primary" type="submit">Anmelde-Link schicken</button>
       </form>
       <p id="login-status" class="status" role="status" aria-live="polite"></p>
+      <div id="setup-help" class="setup-help" hidden>
+        <strong>Fast fertig – ein letzter Schritt fehlt</strong>
+        <p>Damit der Admin speichern darf, braucht Netlify einen Schlüssel von GitHub:</p>
+        <ol>
+          <li>Auf <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → neuer Token</a> einen Token nur für <em>newness-of-life-website</em> mit <em>Contents: Read and write</em> erstellen und kopieren.</li>
+          <li>In <a href="https://app.netlify.com/projects/newnessoflife/configuration/env" target="_blank" rel="noopener">Netlify → Environment variables</a> eine Variable <code>GITHUB_TOKEN</code> anlegen und den Token als Wert einfügen.</li>
+          <li>In Netlify unter <em>Deploys</em> auf <em>Trigger deploy</em> klicken. Danach hier anmelden.</li>
+        </ol>
+      </div>
       <p class="muted small">Du bekommst einen Link per E-Mail. Damit bist du 14 Tage angemeldet – ganz ohne Passwort.</p>
     </div>
   </section>
@@ -75,6 +84,18 @@
     <div id="image-grid" class="image-grid"></div>
   </dialog>
 
-  <script src="/admin/admin.js?v=20261013"></script>
+  <!-- Veranstaltung bearbeiten -->
+  <dialog id="event-dialog" class="event-dialog" aria-labelledby="event-dialog-title">
+    <div class="dialog-head">
+      <h2 id="event-dialog-title">Veranstaltung</h2>
+      <button type="button" class="icon-btn" aria-label="Schließen" onclick="this.closest('dialog').close()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="event-body" class="event-body"></div>
+    <div id="event-foot" class="event-foot"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/admin/admin.js?v=20261220"></script>
 </body>
 </html>
