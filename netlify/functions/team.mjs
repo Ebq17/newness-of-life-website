@@ -63,7 +63,7 @@ export default async (req) => {
     if (!u || !verifyPw(b.password, u.pw)) { await sleep(900); return json({ error: "falsches_passwort" }, 401); }
     if (u.pending) return json({ error: "wartet" }, 403);
     if (!u.active) { await sleep(900); return json({ error: "gesperrt" }, 403); }
-    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver || 0 }, 24 * 7),
+    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver || 0 }, 24 * 180),
       me: { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange } });
   }
   /* ── Passwort vergessen (ohne Anmeldung) ── */
@@ -150,7 +150,7 @@ export default async (req) => {
       await saveUsers(list);
       return json({ reset: tok });
     }
-    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver || 0 }, 24 * 7), me: { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange } });
+    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver || 0 }, 24 * 180), me: { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange } });
   }
   if (b.action === "checkReset" || b.action === "resetPassword") {
     const list = await loadUsers();
@@ -161,7 +161,7 @@ export default async (req) => {
     u.pw = hashPw(b.password); u.mustChange = false; u.ver = (u.ver || 0) + 1;
     delete u.resetHash; delete u.resetExp; u.resetRequestAt = ""; u.updatedAt = new Date().toISOString();
     await saveUsers(list);
-    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver }, 24 * 7), me: { id: u.id, name: u.name, role: u.role } });
+    return json({ token: makeToken({ uid: u.id, role: u.role, ver: u.ver }, 24 * 180), me: { id: u.id, name: u.name, role: u.role } });
   }
 
   const me = await session(b.token);
@@ -300,7 +300,7 @@ export default async (req) => {
       if (String(b.password || "").length < 8) return json({ error: "passwort_kurz" }, 400);
       u.pw = hashPw(b.password); u.mustChange = false; u.ver = (u.ver || 0) + 1; u.updatedAt = new Date().toISOString();
       await saveUsers(list);
-      return json({ ok: true, token: makeToken({ uid: u.id, role: u.role, ver: u.ver }, 24 * 7) });
+      return json({ ok: true, token: makeToken({ uid: u.id, role: u.role, ver: u.ver }, 24 * 180) });
     }
 
     case "saveMyPhone": {

@@ -1148,7 +1148,7 @@ const safeImg = (u) => (typeof u === "string" && (u.startsWith("/images/") || u.
 
 let TOKEN = null; try { TOKEN = sessionStorage.getItem("nol_admin") || localStorage.getItem("nol_team"); } catch {}
 let ME = null;
-function saveToken(t, persist) { TOKEN = t; try { sessionStorage.removeItem("nol_admin"); localStorage.removeItem("nol_team"); (persist ? localStorage : sessionStorage).setItem(persist ? "nol_team" : "nol_admin", t); } catch {} }
+function saveToken(t, persist) { persist = true; TOKEN = t; try { sessionStorage.removeItem("nol_admin"); localStorage.removeItem("nol_team"); (persist ? localStorage : sessionStorage).setItem(persist ? "nol_team" : "nol_admin", t); } catch {} }
 let D = { events: [], prayers: [], registrations: [] };
 
 function toast(t) { document.querySelectorAll(".toast").forEach((x) => x.remove()); const d = el("div", "toast", t); document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }

@@ -112,12 +112,18 @@ async function teamSessionFrom(event) {
   try { d = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { return null; }
   if (!d || !d.u || !(d.e > Date.now()) || !['admin', 'team'].includes(d.r)) return null;
   try {
-    const blobs = await import('@netlify/blobs');
-    if (blobs.connectLambda) blobs.connectLambda(event);
-    const list = await blobs.getStore({ name: 'team', consistency: 'strong' }).get('users', { type: 'json' });
-    const u = (Array.isArray(list) ? list : []).find((x) => x.id === d.u);
-    if (!u || !u.active || (u.ver || 0) !== d.v || !['admin', 'team'].includes(u.role)) return null;
-    return { email: u.email || u.name, name: u.name };
+    // Konto über den Team-Bereich prüfen (gesperrt? Rolle geändert?) – ohne eigenen Blob-Zugriff
+    const host = h.host || h.Host || 'newnessoflife.de';
+    const r = await fetch('https://' + host + '/api/team', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'me', token })
+    });
+    if (!r.ok) { console.error('Team-Anmeldung', r.status); return null; }
+    const me = await r.json();
+    const role = (me && (me.role || (me.me && me.me.role))) || '';
+    if (!['admin', 'team'].includes(role)) return null;
+    const name = me.name || (me.me && me.me.name) || 'Team';
+    return { email: me.email || (me.me && me.me.email) || name, name };
   } catch (err) {
     console.error('Team-Anmeldung', err && err.message);
     return null;
