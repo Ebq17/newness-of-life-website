@@ -351,6 +351,21 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .ym-n span.todo{background:#FFF1CC;color:#5C3D00;font-weight:600}
 .ym-n span.late{background:#FBEDEF;color:var(--ember);font-weight:600}
 .ym-n span.done{background:#E6F2EC;color:var(--ok)}
+.ym-n span.own{background:#FBEDEF;color:#C8102E;font-weight:600}
+.ym-n span.own.none{background:var(--paper);color:var(--muted);font-weight:400}
+.ym-n span.ext{font-weight:600}
+.ym-n span.tot{background:var(--ink);color:#fff;font-weight:600}
+.ym-ev{display:grid;gap:3px;font-size:12px}
+.ym-ev div{display:grid;grid-template-columns:8px 24px 1fr;gap:6px;align-items:center;cursor:pointer;min-width:0}
+.ym-ev div:hover .tt{text-decoration:underline}
+.ym-ev i{width:8px;height:8px;border-radius:50%}
+.ym-ev .dt{color:var(--muted);font-variant-numeric:tabular-nums}
+.ym-ev .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ym-sum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px 14px}
+.ym-sum b{font:400 13px/1 var(--display);text-transform:uppercase;letter-spacing:.14em;margin-right:6px}
+.ym-sum span{font-size:12.5px;padding:4px 9px;font-weight:600;background:var(--paper)}
+.ym-sum span.own{background:#FBEDEF;color:#C8102E}
+.ym-sum span.tot{background:var(--ink);color:#fff}
 .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .mg .w{font-size:9.5px;color:var(--muted);letter-spacing:.06em}
 .mg .c{font-size:11.5px;line-height:1;padding:5px 0 3px;cursor:pointer;position:relative;border-radius:2px}
@@ -2196,8 +2211,28 @@ function renderMonthBar() {
   if (!RO()) { const b = el("button", "btn ghost sm", "+ Aufgabe für " + MONL[CM.getMonth()]); b.type = "button"; b.onclick = () => addMonthTodo(ym); bar.appendChild(b); }
 }
 function dotColor(it) { return it.k === "ext" ? it.ref.color : it.k === "web" ? "#C8102E" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); }
+// Events pro Monat: eigene (Website-Events + Team-Termine vom Typ „Event“) und aus verbundenen Kalendern
+const OWN_EVENT_TYPES = ["Event"];
+function monthEvents(ym) {
+  const inM = (a, b) => a.slice(0, 7) <= ym && (b || a).slice(0, 7) >= ym;
+  const own = [...T.events.filter((e) => inM(e.date)).map((e) => ({ k: "web", date: e.date, time: e.time, title: e.title, ref: e })),
+    ...T.entries.filter((c) => OWN_EVENT_TYPES.includes(c.type) && inM(c.date, c.endDate)).map((c) => ({ k: "team", date: c.date, time: c.time, title: c.title, ref: c }))]
+    .filter((x, i, a) => a.findIndex((y) => y.title === x.title && y.date === x.date) === i);
+  const ext = (T.ext || []).filter((e) => inM(e.date, e.endDate)).map((e) => ({ k: "ext", date: e.date, time: e.time, title: e.title, ref: e }));
+  const by = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
+  return { own: own.sort(by), ext: ext.sort(by) };
+}
 function renderYear() {
   const box = $("cl-year"); box.textContent = ""; const Y = CM.getFullYear(), today = TODAY();
+  { // Jahresübersicht oben
+    let o = 0, x = 0; const perCal = {};
+    for (let m = 0; m < 12; m++) { const ev = monthEvents(`${Y}-${String(m + 1).padStart(2, "0")}`); o += ev.own.length; x += ev.ext.length; ev.ext.forEach((e) => { perCal[e.ref.calName] = (perCal[e.ref.calName] || 0) + 1; }); }
+    const sum = el("div", "ym-sum"); sum.appendChild(el("b", null, "Events " + Y));
+    const a = el("span", "own", o + " eigene"); sum.appendChild(a);
+    Object.entries(perCal).forEach(([name, n]) => { const c = (T.extCals || []).find((z) => z.name === name); const sp = el("span", "ext", n + " " + name); if (c) { sp.style.background = c.color + "1f"; sp.style.color = c.color; } sum.appendChild(sp); });
+    sum.appendChild(el("span", "tot", (o + x) + " gesamt"));
+    box.appendChild(sum);
+  }
   for (let m = 0; m < 12; m++) {
     const ym = `${Y}-${String(m + 1).padStart(2, "0")}`;
     const card = el("div", "ym" + (today.slice(0, 7) === ym ? " cur" : ""));
@@ -2206,13 +2241,23 @@ function renderYear() {
     const ents = T.entries.filter((c) => c.date.slice(0, 7) === ym && c.type !== "Entfällt"), evs = T.events.filter((e) => e.date.slice(0, 7) === ym);
     const tasks = monthTasks(ym), open = tasks.filter((t) => t.status !== "erledigt"), late = open.filter((t) => t.due < today);
     const n = el("div", "ym-n");
-    if (ents.length) n.appendChild(el("span", null, ents.length + " Termin" + (ents.length > 1 ? "e" : "")));
-    if (evs.length) { const s = el("span", null, evs.length + " Event" + (evs.length > 1 ? "s" : "")); s.style.background = "#FBEDEF"; s.style.color = "#C8102E"; n.appendChild(s); }
+    const mev = monthEvents(ym), others = ents.filter((c) => !OWN_EVENT_TYPES.includes(c.type));
+    const ownC = el("span", "own", mev.own.length ? "Unsere Events: " + mev.own.length : "Keine eigenen Events"); if (!mev.own.length) ownC.classList.add("none"); n.appendChild(ownC);
+    const perCal = {}; mev.ext.forEach((e) => { perCal[e.ref.calName] = (perCal[e.ref.calName] || 0) + 1; });
+    Object.entries(perCal).forEach(([name, k]) => { const c = (T.extCals || []).find((z) => z.name === name); const sp = el("span", "ext", name + ": " + k); if (c) { sp.style.background = c.color + "1f"; sp.style.color = c.color; } n.appendChild(sp); });
+    n.appendChild(el("span", "tot", "Gesamt: " + (mev.own.length + mev.ext.length) + " Event" + (mev.own.length + mev.ext.length === 1 ? "" : "s")));
+    if (others.length) n.appendChild(el("span", null, others.length + " weitere" + (others.length > 1 ? " Termine" : "r Termin")));
     if (late.length) n.appendChild(el("span", "late", late.length + " überfällig"));
     if (open.length - late.length) n.appendChild(el("span", "todo", (open.length - late.length) + " zu tun"));
     if (tasks.length && !open.length) n.appendChild(el("span", "done", "✓ alles erledigt"));
-    if (!n.childElementCount) n.appendChild(el("span", null, "frei"));
     card.appendChild(n);
+    const evl = [...mev.own, ...mev.ext];
+    if (evl.length) { const lst = el("div", "ym-ev");
+      evl.slice(0, 5).forEach((it) => { const r = el("div"); const d = el("i"); d.style.background = it.k === "ext" ? it.ref.color : "#C8102E"; const dd = pd(it.date);
+        r.append(d, el("span", "dt", String(dd.getDate()).padStart(2, "0") + "."), el("span", "tt", it.title)); r.title = (it.k === "ext" ? it.ref.calName + " · " : "Unser Event · ") + it.title + (it.ref.place ? " · " + it.ref.place : "");
+        r.onclick = () => openItem(it); lst.appendChild(r); });
+      if (evl.length > 5) { const mo = el("small", "muted", "+ " + (evl.length - 5) + " weitere"); mo.style.cursor = "pointer"; mo.onclick = () => { CM = new Date(Y, m, 1); CD = null; CVIEW = "monat"; renderCal(); }; lst.appendChild(mo); }
+      card.appendChild(lst); }
     const g = el("div", "mg"); ["M", "D", "M", "D", "F", "S", "S"].forEach((w) => g.appendChild(el("span", "w", w)));
     const first = new Date(Y, m, 1), pad = (first.getDay() + 6) % 7, days = new Date(Y, m + 1, 0).getDate();
     for (let i = 0; i < pad; i++) g.appendChild(el("span"));
