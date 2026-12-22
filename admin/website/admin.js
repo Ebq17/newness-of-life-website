@@ -26,6 +26,8 @@
       hint: 'Bankverbindung, PayPal und Texte der Spendenseite.' },
     { id: 'global', title: 'Menü & Fußbereich', icon: 'fa-bars', url: '/', files: ['data/global.json'],
       hint: 'Logo, Menüpunkte, Hinweisbalken und der untere Bereich jeder Seite.' },
+    { id: 'design', title: 'Design & Farben', icon: 'fa-palette', url: '/', files: ['data/settings.json'],
+      hint: 'Farben, Hintergründe, Schrift und Ecken der ganzen Website. Oben siehst du sofort eine Vorschau.' },
     { id: 'settings', title: 'Kontakt & Social Media', icon: 'fa-address-card', url: '/#kontakt', files: ['data/settings.json'],
       hint: 'Adresse, E-Mail, Telefon und Social-Media-Links – erscheinen auf allen Seiten.' },
     { id: 'impressum', title: 'Impressum', icon: 'fa-scale-balanced', url: '/impressum', files: ['data/pages/impressum.json'] },
@@ -75,7 +77,7 @@
     address_label: 'Bezeichnung „Adresse:“', calendar_button: 'Link „Zum Kalender“', name: 'Name', color: 'Farbe'
   };
 
-  var HIDDEN_KEYS = ['id', 'i18n_key'];
+  var HIDDEN_KEYS = ['id', 'i18n_key', 'design'];
   var NOT_TRANSLATED = ['url', 'link', 'cta_link', 'cta2_link', 'button_link', 'image', 'background_image', 'video', 'icon',
     'color', 'date', 'end_date', 'category', 'email', 'phone', 'whatsapp', 'maps_url', 'iban', 'bic', 'account_holder',
     'bank_name', 'paypal_link', 'instagram', 'facebook', 'youtube', 'tiktok', 'address', 'city', 'site_title', 'meta_title',
@@ -259,6 +261,7 @@
     var editor = $('#editor');
     editor.innerHTML = '';
     if (page.id === 'start') { renderDashboard(editor); markChanged(); window.scrollTo(0, 0); return; }
+    if (page.id === 'design') { renderDesign(editor); markChanged(); window.scrollTo(0, 0); return; }
     page.files.forEach(function (file) {
       var data = state.files[file];
       if (!data) { editor.appendChild(el('div', { class: 'notice is-error', text: 'Datei fehlt: ' + file })); return; }
@@ -272,6 +275,132 @@
     });
     markChanged();
     window.scrollTo(0, 0);
+  }
+
+
+  // ------------------------------------------------------------------
+  // Design & Farben
+  // ------------------------------------------------------------------
+  var DESIGN_DEFAULTS = {
+    primary_color: '#2563EB', secondary_color: '#10B981', hero_color_1: '#5fa4dd', hero_color_2: '#eef2f3',
+    hero_text_color: '#ffffff', banner_color_1: '#2563EB', banner_color_2: '#10B981', dark_banner_color_1: '#1e3a5f',
+    dark_banner_color_2: '#2563EB', footer_color: '#111827', page_color: '#F9FAFB', text_color: '#111827', font: 'Poppins', radius: 16
+  };
+  var DESIGN_PRESETS = [
+    { name: 'Original (Blau)', v: {} },
+    { name: 'Navy & Gold', v: { primary_color: '#B98A3C', secondary_color: '#D9B46A', hero_color_1: '#15233B', hero_color_2: '#2C4266', banner_color_1: '#15233B', banner_color_2: '#B98A3C', dark_banner_color_1: '#0E1828', dark_banner_color_2: '#15233B', footer_color: '#0E1828', text_color: '#15233B' } },
+    { name: 'Dunkel & Elegant', v: { primary_color: '#C9A227', secondary_color: '#8C6D1F', hero_color_1: '#111111', hero_color_2: '#3A3A3A', banner_color_1: '#1C1C1C', banner_color_2: '#4A4A4A', dark_banner_color_1: '#000000', dark_banner_color_2: '#2B2B2B', footer_color: '#0B0B0B', text_color: '#1A1A1A' } },
+    { name: 'Warm & Freundlich', v: { primary_color: '#C2410C', secondary_color: '#F59E0B', hero_color_1: '#9A3412', hero_color_2: '#FDBA74', banner_color_1: '#C2410C', banner_color_2: '#F59E0B', dark_banner_color_1: '#431407', dark_banner_color_2: '#9A3412', footer_color: '#1C1917', page_color: '#FFFBF5', text_color: '#1C1917' } },
+    { name: 'Lila & Ruhig', v: { primary_color: '#6D28D9', secondary_color: '#A78BFA', hero_color_1: '#4C1D95', hero_color_2: '#C4B5FD', banner_color_1: '#5B21B6', banner_color_2: '#8B5CF6', dark_banner_color_1: '#2E1065', dark_banner_color_2: '#5B21B6', footer_color: '#1E1B2E', text_color: '#1E1B2E' } }
+  ];
+  var DESIGN_GROUPS = [
+    { title: 'Hauptfarben', text: 'Knöpfe (z. B. „Spenden“), Links, Linien unter Überschriften und Symbole.', fields: [
+      ['primary_color', 'Hauptfarbe'], ['secondary_color', 'Zweite Farbe (für Farbverläufe)']] },
+    { title: 'Startseite – oberer Bereich', text: 'Der große Bereich ganz oben auf der Startseite (wenn dort kein Hintergrundbild eingestellt ist).', fields: [
+      ['hero_color_1', 'Hintergrund – Farbe links'], ['hero_color_2', 'Hintergrund – Farbe rechts'], ['hero_text_color', 'Schriftfarbe']] },
+    { title: 'Farbige Banner', text: 'Zum Beispiel „Komm, wie du bist“ (Gottesdienste) und der Kopf der Spenden-Seite.', fields: [
+      ['banner_color_1', 'Farbe links'], ['banner_color_2', 'Farbe rechts']] },
+    { title: 'Dunkle Banner', text: 'Zum Beispiel „Du bist herzlich willkommen“ und der Kopf der Veranstaltungs-Seite.', fields: [
+      ['dark_banner_color_1', 'Farbe links'], ['dark_banner_color_2', 'Farbe rechts']] },
+    { title: 'Seite, Text & Fußbereich', text: 'Grundfarben, die auf jeder Seite vorkommen.', fields: [
+      ['page_color', 'Heller Seiten-Hintergrund'], ['text_color', 'Überschriften & Text'], ['footer_color', 'Fußbereich (ganz unten)']] }
+  ];
+  var DESIGN_FONTS = ['Poppins', 'Montserrat', 'Open Sans', 'Lato', 'Nunito', 'Raleway', 'Playfair Display', 'Merriweather'];
+
+  function renderDesign(container) {
+    var settings = state.files['data/settings.json'];
+    if (!settings.design) settings.design = {};
+    var d = settings.design;
+    Object.keys(DESIGN_DEFAULTS).forEach(function (k) { if (d[k] === undefined || d[k] === '') d[k] = DESIGN_DEFAULTS[k]; });
+    var refreshers = [];
+    function set(k, v) { d[k] = v; markChanged(); drawPreview(); }
+
+    // Vorschau
+    var pv = el('div', { class: 'dz-preview' });
+    function drawPreview() {
+      var link = document.getElementById('dz-font');
+      if (d.font !== 'Poppins') {
+        var href = 'https://fonts.googleapis.com/css2?family=' + d.font.replace(/ /g, '+') + ':wght@400;700;800&display=swap';
+        if (!link) { link = el('link', { id: 'dz-font', rel: 'stylesheet', href: href }); document.head.appendChild(link); } else link.href = href;
+      }
+      var r = (parseInt(d.radius, 10) || 0) + 'px';
+      pv.style.fontFamily = "'" + d.font + "', system-ui, sans-serif";
+      pv.innerHTML = '';
+      pv.appendChild(el('div', { class: 'dz-hero', style: 'background:linear-gradient(135deg,' + d.hero_color_1 + ',' + d.hero_color_2 + ');color:' + d.hero_text_color }, [
+        el('strong', { text: 'Willkommen bei Newness of Life' }),
+        el('span', { text: 'So sieht der obere Bereich der Startseite aus.' }),
+        el('em', { class: 'dz-btn', style: 'background:' + d.primary_color + ';border-radius:' + r, text: 'Spenden' })
+      ]));
+      pv.appendChild(el('div', { class: 'dz-body', style: 'background:' + d.page_color + ';color:' + d.text_color }, [
+        el('strong', { text: 'Überschrift' }),
+        el('i', { class: 'dz-line', style: 'background:' + d.primary_color }),
+        el('div', { class: 'dz-cards' }, [1, 2, 3].map(function () {
+          return el('div', { class: 'dz-card', style: 'border-radius:' + r }, [el('i', { class: 'dz-ico', style: 'background:' + d.primary_color + ';border-radius:' + Math.min(parseInt(d.radius, 10) || 0, 14) + 'px' }), el('span', { text: 'Karte' })]);
+        }))
+      ]));
+      pv.appendChild(el('div', { class: 'dz-banner', style: 'background:linear-gradient(135deg,' + d.banner_color_1 + ',' + d.banner_color_2 + ')' }, [el('strong', { text: 'Komm, wie du bist' })]));
+      pv.appendChild(el('div', { class: 'dz-banner', style: 'background:linear-gradient(135deg,' + d.dark_banner_color_1 + ',' + d.dark_banner_color_2 + ')' }, [el('strong', { text: 'Du bist herzlich willkommen' })]));
+      pv.appendChild(el('div', { class: 'dz-footer', style: 'background:' + d.footer_color }, [el('span', { text: '© Newness of Life · Impressum · Datenschutz' })]));
+    }
+    container.appendChild(el('section', { class: 'card' }, [el('h2', { text: 'Vorschau' }),
+      el('p', { class: 'muted small', text: 'Ändert sich sofort mit. Auf der echten Website erscheint es nach „Speichern“ in ca. 1–2 Minuten.' }), pv]));
+
+    // Farbschemata
+    var presetRow = el('div', { class: 'dz-presets' });
+    DESIGN_PRESETS.forEach(function (p) {
+      var v = Object.assign({}, DESIGN_DEFAULTS, p.v);
+      presetRow.appendChild(el('button', { type: 'button', class: 'dz-preset', onclick: function () {
+        Object.keys(v).forEach(function (k) { if (k !== 'font' && k !== 'radius') d[k] = v[k]; });
+        refreshers.forEach(function (f) { f(); }); markChanged(); drawPreview(); toast('Farbschema „' + p.name + '“ übernommen – noch speichern.');
+      } }, [el('span', { class: 'dz-sw', style: 'background:linear-gradient(135deg,' + v.hero_color_1 + ' 0 50%,' + v.primary_color + ' 50% 100%)' }), el('span', { text: p.name })]));
+    });
+    container.appendChild(el('section', { class: 'card' }, [el('h2', { text: 'Fertige Farbschemata' }),
+      el('p', { class: 'muted small', text: 'Ein Klick übernimmt alle Farben. Danach kannst du einzelne Farben noch anpassen.' }), presetRow]));
+
+    // Farbgruppen
+    DESIGN_GROUPS.forEach(function (g) {
+      var fields = el('div', { class: 'fields dz-fields' });
+      g.fields.forEach(function (f) {
+        var k = f[0];
+        var col = el('input', { type: 'color', value: d[k] });
+        var hex = el('input', { type: 'text', class: 'dz-hex', value: d[k], maxlength: '7', spellcheck: 'false' });
+        var reset = el('button', { type: 'button', class: 'dz-reset', title: 'Auf Original zurücksetzen', onclick: function () { d[k] = DESIGN_DEFAULTS[k]; refresh(); markChanged(); drawPreview(); } }, [el('i', { class: 'fa-solid fa-rotate-left', 'aria-hidden': 'true' })]);
+        function refresh() { col.value = d[k]; hex.value = d[k]; reset.hidden = String(d[k]).toLowerCase() === DESIGN_DEFAULTS[k].toLowerCase(); }
+        refreshers.push(refresh);
+        col.addEventListener('input', function () { hex.value = col.value; set(k, col.value); reset.hidden = false; });
+        hex.addEventListener('input', function () {
+          var v = hex.value.trim(); if (v && v[0] !== '#') v = '#' + v;
+          if (/^#[0-9a-f]{6}$/i.test(v)) { col.value = v; set(k, v); reset.hidden = false; }
+        });
+        refresh();
+        fields.appendChild(el('div', { class: 'field dz-field' }, [el('label', { text: f[1] }), el('div', { class: 'dz-color' }, [col, hex, reset])]));
+      });
+      container.appendChild(el('section', { class: 'card' }, [el('h2', { text: g.title }), el('p', { class: 'muted small', text: g.text }), fields]));
+    });
+
+    // Schrift & Ecken
+    var fontSel = el('select', {});
+    DESIGN_FONTS.forEach(function (f) { fontSel.appendChild(el('option', { value: f, text: f + (f === 'Poppins' ? ' (Original)' : '') })); });
+    fontSel.value = DESIGN_FONTS.indexOf(d.font) >= 0 ? d.font : 'Poppins';
+    fontSel.addEventListener('change', function () { set('font', fontSel.value); });
+    var rad = el('input', { type: 'range', min: '0', max: '32', step: '2', value: d.radius });
+    var radOut = el('span', { class: 'dz-radval', text: d.radius + ' px' });
+    rad.addEventListener('input', function () { radOut.textContent = rad.value + ' px'; set('radius', parseInt(rad.value, 10)); });
+    refreshers.push(function () { fontSel.value = d.font; rad.value = d.radius; radOut.textContent = d.radius + ' px'; });
+    container.appendChild(el('section', { class: 'card' }, [el('h2', { text: 'Schrift & Ecken' }),
+      el('div', { class: 'fields dz-fields' }, [
+        el('div', { class: 'field' }, [el('label', { text: 'Schriftart der ganzen Website' }), fontSel]),
+        el('div', { class: 'field' }, [el('label', { text: 'Rundung der Ecken (Karten & Knöpfe)' }), el('div', { class: 'dz-range' }, [rad, radOut])])
+      ])]));
+
+    container.appendChild(el('section', { class: 'card' }, [el('h2', { text: 'Alles zurücksetzen' }),
+      el('p', { class: 'muted small', text: 'Stellt alle Farben, die Schrift und die Ecken wieder auf das ursprüngliche Design.' }),
+      el('button', { type: 'button', class: 'btn btn-light', onclick: function () {
+        if (!confirm('Alle Design-Einstellungen auf das Original zurücksetzen?')) return;
+        Object.keys(DESIGN_DEFAULTS).forEach(function (k) { d[k] = DESIGN_DEFAULTS[k]; });
+        refreshers.forEach(function (f) { f(); }); markChanged(); drawPreview();
+      } }, [el('i', { class: 'fa-solid fa-rotate-left', 'aria-hidden': 'true' }), el('span', { text: ' Original-Design wiederherstellen' })])]));
+    drawPreview();
   }
 
   // ------------------------------------------------------------------

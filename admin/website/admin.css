@@ -260,3 +260,31 @@ input[type=color] { width: 56px; height: 36px; border: 1.5px solid var(--line); 
   .image-field.is-big .image-actions { flex-direction: row; flex-wrap: wrap; }
   #save-btn { position: fixed; right: 16px; bottom: 16px; z-index: 30; box-shadow: 0 10px 24px -10px rgba(35,80,184,.8); padding: 12px 18px; }
 }
+
+/* Design & Farben */
+.dz-preview { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px; }
+.dz-hero { padding: 26px 22px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.dz-hero strong { font-size: 20px; font-weight: 800; line-height: 1.15; }
+.dz-hero span { opacity: .9; }
+.dz-btn { font-style: normal; color: #fff; font-weight: 600; padding: 7px 16px; margin-top: 6px; font-size: 12px; }
+.dz-body { padding: 18px 22px; }
+.dz-body strong { font-size: 16px; display: block; }
+.dz-line { display: block; width: 40px; height: 3px; margin: 6px 0 12px; border-radius: 2px; }
+.dz-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dz-card { background: #fff; box-shadow: 0 4px 14px rgba(15,23,42,.08); padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dz-ico { display: block; width: 26px; height: 26px; }
+.dz-banner { padding: 16px 22px; color: #fff; text-align: center; font-size: 15px; }
+.dz-footer { padding: 12px 22px; color: rgba(255,255,255,.75); font-size: 11px; }
+.dz-presets { display: flex; flex-wrap: wrap; gap: 10px; }
+.dz-preset { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px 6px 6px; cursor: pointer; font: 500 13px var(--sans); color: var(--ink); }
+.dz-preset:hover { border-color: var(--ink); }
+.dz-sw { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0,0,0,.1); }
+.dz-fields { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.dz-color { display: flex; align-items: center; gap: 8px; }
+.dz-color input[type=color] { width: 46px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; flex: none; }
+.dz-hex { width: 100px !important; font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; }
+.dz-reset { border: 0; background: none; color: var(--ink-soft); cursor: pointer; padding: 6px; }
+.dz-reset:hover { color: var(--ink); }
+.dz-range { display: flex; align-items: center; gap: 12px; }
+.dz-range input { flex: 1; }
+.dz-radval { min-width: 46px; font-weight: 600; }

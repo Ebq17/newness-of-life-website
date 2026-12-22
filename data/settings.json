@@ -14,5 +14,21 @@
     "facebook": "",
     "youtube": "",
     "tiktok": ""
+  },
+  "design": {
+    "primary_color": "#2563EB",
+    "secondary_color": "#10B981",
+    "hero_color_1": "#5fa4dd",
+    "hero_color_2": "#eef2f3",
+    "hero_text_color": "#ffffff",
+    "banner_color_1": "#2563EB",
+    "banner_color_2": "#10B981",
+    "dark_banner_color_1": "#1e3a5f",
+    "dark_banner_color_2": "#2563EB",
+    "footer_color": "#111827",
+    "page_color": "#F9FAFB",
+    "text_color": "#111827",
+    "font": "Poppins",
+    "radius": 16
   }
 }

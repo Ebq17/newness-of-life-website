@@ -289,6 +289,64 @@ async function writeSitemap() {
 // Seiten rendern
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Design (Farben, Schrift, Ecken) – im Admin unter „Design & Farben“ änderbar
+// ---------------------------------------------------------------------------
+const THEME_DEFAULTS = {
+  primary_color: '#2563EB',      // Knöpfe, Links, Symbole
+  secondary_color: '#10B981',    // zweite Farbe in Farbverläufen
+  hero_color_1: '#5fa4dd',       // Startseite oben – Verlauf links
+  hero_color_2: '#eef2f3',       // Startseite oben – Verlauf rechts
+  hero_text_color: '#ffffff',    // Startseite oben – Schrift
+  banner_color_1: '#2563EB',     // Banner „Komm, wie du bist“ & Spenden-Kopf
+  banner_color_2: '#10B981',
+  dark_banner_color_1: '#1e3a5f',// dunkle Banner (Veranstaltungen, Gottesdienste)
+  dark_banner_color_2: '#2563EB',
+  footer_color: '#111827',       // Fußbereich
+  page_color: '#F9FAFB',         // heller Seitenhintergrund
+  text_color: '#111827',         // Überschriften & Text
+  font: 'Poppins',
+  radius: 16
+};
+const FONTS = ['Poppins', 'Montserrat', 'Open Sans', 'Lato', 'Nunito', 'Raleway', 'Playfair Display', 'Merriweather'];
+const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim());
+function shade(hex, f) { // f < 0 dunkler, f > 0 heller
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(f < 0 ? c * (1 + f) : c + (255 - c) * f));
+  return '#' + ch.map((c) => c.toString(16).padStart(2, '0')).join('');
+}
+function themeHead(design) {
+  const d = { ...THEME_DEFAULTS };
+  Object.keys(THEME_DEFAULTS).forEach((k) => {
+    const v = (design || {})[k];
+    if (k === 'radius') { const r = parseInt(v, 10); if (r >= 0 && r <= 40) d.radius = r; }
+    else if (k === 'font') { if (FONTS.includes(v)) d.font = v; }
+    else if (isHex(v)) d[k] = v.trim();
+  });
+  const changed = (k) => String(d[k]).toLowerCase() !== String(THEME_DEFAULTS[k]).toLowerCase();
+  const css = [];
+  const root = [];
+  if (changed('primary_color')) root.push(`--color-primary:${d.primary_color}`, `--color-primary-dark:${shade(d.primary_color, -0.2)}`);
+  if (changed('secondary_color')) root.push(`--color-secondary:${d.secondary_color}`);
+  if (changed('footer_color') || changed('text_color')) root.push(`--color-dark:${d.text_color}`);
+  if (changed('page_color')) root.push(`--color-light:${d.page_color}`);
+  if (changed('radius')) root.push(`--radius:${d.radius}px`);
+  if (changed('font')) root.push(`--font-family-base:'${d.font}', system-ui, Arial, sans-serif`);
+  if (root.length) css.push(`:root{${root.join(';')}}`);
+  if (changed('secondary_color') || changed('primary_color')) css.push(`.scroll-progress{background:linear-gradient(90deg,${d.primary_color},${d.secondary_color})}`);
+  if (changed('hero_color_1') || changed('hero_color_2')) css.push(`.hero[data-has-image="false"]{background:linear-gradient(135deg,${d.hero_color_1} 0%,${d.hero_color_2} 100%)!important}`);
+  if (changed('hero_text_color')) css.push(`.hero-left h1,.hero-left p{color:${d.hero_text_color}!important}`);
+  if (changed('banner_color_1') || changed('banner_color_2')) css.push(`.cta-pro-section,.donate-hero-professional{background:linear-gradient(135deg,${d.banner_color_1},${d.banner_color_2})!important}`);
+  if (changed('dark_banner_color_1') || changed('dark_banner_color_2')) css.push(`.events-cta,.events-hero,.gd-hero-pro{background:linear-gradient(135deg,${d.dark_banner_color_1} 0%,${d.dark_banner_color_2} 100%)!important}`);
+  if (changed('footer_color')) css.push(`.site-footer{background-color:${d.footer_color}!important}`);
+  if (changed('text_color') && !changed('footer_color')) css.push(`.site-footer{background-color:${THEME_DEFAULTS.footer_color}!important}`);
+  if (changed('page_color')) css.push(`body{background-color:${d.page_color}}`);
+  let head = '';
+  if (changed('font')) head += `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${d.font.replace(/ /g, '+')}:wght@400;600;700;800&display=swap">`;
+  if (css.length) head += `<style id="nol-design">${css.join('\n')}</style>`;
+  return head;
+}
+
 async function renderPage(file, locals) {
   const src = path.join(PAGES_DIR, file);
   const html = await fs.readFile(src, 'utf8');
@@ -298,7 +356,8 @@ async function renderPage(file, locals) {
     expressions({ locals: pageLocals, strictMode: false }),
     fillPlugin(pageLocals)
   ]).process(html);
-  await fs.writeFile(path.join(ROOT_DIR, file), result.html);
+  const html2 = result.html.replace('</head>', themeHead(locals.settings && locals.settings.design) + '</head>');
+  await fs.writeFile(path.join(ROOT_DIR, file), html2);
   console.log(`✓ ${file}`);
 }
 

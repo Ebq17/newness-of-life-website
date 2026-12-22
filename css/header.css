@@ -204,7 +204,7 @@
 
 .menu-toggle-pro.is-open {
     color: var(--color-primary);
-    background: rgba(37, 99, 235, 0.12);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 @media (max-width: 1200px) {
@@ -287,11 +287,11 @@
     }
 
     .site-header-pro .nav-links-pro a:hover {
-        background-color: rgba(37, 99, 235, 0.05);
+        background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
     }
 
     .site-header-pro .nav-links-pro a.active {
-        background: linear-gradient(90deg, rgba(37,99,235,0.12) 0%, rgba(16,185,129,0.08) 100%);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, rgba(16,185,129,0.08) 100%);
     }
 
     .site-header-pro .nav-links-pro a::after {
@@ -315,7 +315,7 @@
     .menu-toggle-pro:hover {
         background-color: rgba(0,0,0,0.05);
         transform: translateY(-1px);
-        border-color: rgba(37, 99, 235, 0.24);
+        border-color: color-mix(in srgb, var(--color-primary) 24%, transparent);
     }
 
 }
