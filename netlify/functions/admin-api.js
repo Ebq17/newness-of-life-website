@@ -91,6 +91,39 @@ function sessionFrom(event) {
   return verify(auth.replace(/^Bearer\s+/i, ''), 'session');
 }
 
+// Anmeldung aus dem Team-Bereich (/admin): Konten mit Passwort und Rechte-Stufen.
+// Website bearbeiten dürfen „Admin“ und „Bearbeiten“, nicht „Nur ansehen“.
+function teamSecret() {
+  const own = process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD;
+  if (own) return own + '|nol-team';
+  const gh = process.env.GITHUB_TOKEN;
+  return gh ? crypto.createHmac('sha256', 'nol-team').update(gh).digest('hex') : '';
+}
+async function teamSessionFrom(event) {
+  const h = event.headers || {};
+  const token = String(h.authorization || h.Authorization || '').replace(/^Bearer\s+/i, '');
+  const key = teamSecret();
+  if (!key || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', key).update(payload).digest('base64url');
+  const a = Buffer.from(sig || ''); const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  let d;
+  try { d = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { return null; }
+  if (!d || !d.u || !(d.e > Date.now()) || !['admin', 'team'].includes(d.r)) return null;
+  try {
+    const blobs = await import('@netlify/blobs');
+    if (blobs.connectLambda) blobs.connectLambda(event);
+    const list = await blobs.getStore({ name: 'team', consistency: 'strong' }).get('users', { type: 'json' });
+    const u = (Array.isArray(list) ? list : []).find((x) => x.id === d.u);
+    if (!u || !u.active || (u.ver || 0) !== d.v || !['admin', 'team'].includes(u.role)) return null;
+    return { email: u.email || u.name, name: u.name };
+  } catch (err) {
+    console.error('Team-Anmeldung', err && err.message);
+    return null;
+  }
+}
+
 function parseAddress(value, fallbackName) {
   const s = String(value || '').trim();
   const m = s.match(/^(.*)<([^>]+)>$/);
@@ -272,7 +305,7 @@ exports.handler = async (event) => {
     if (!process.env.GITHUB_TOKEN) {
       return json(500, { error: 'Der Admin ist noch nicht fertig eingerichtet: GITHUB_TOKEN fehlt in Netlify.' });
     }
-    const user = sessionFrom(event);
+    const user = sessionFrom(event) || await teamSessionFrom(event);
     if (!user) return json(401, { error: 'Bitte melde dich erneut an.' });
 
     if (body.action === 'load') return await loadContent();

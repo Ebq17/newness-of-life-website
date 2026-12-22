@@ -9,9 +9,11 @@
     "test": "node --test test/build.test.js"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "posthtml": "^0.16.6",
     "posthtml-expressions": "^1.11.4",
-    "posthtml-include": "^2.0.1"
+    "posthtml-include": "^2.0.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "chokidar": "^5.0.0"

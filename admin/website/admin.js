@@ -177,6 +177,7 @@
   });
   $('#logout-btn').addEventListener('click', function () {
     if (dirtyFiles().length && !confirm('Es gibt nicht gespeicherte Änderungen. Trotzdem abmelden?')) return;
+    if (state.team) { location.href = '/admin/'; return; }
     logout('Du bist abgemeldet.');
   });
 
@@ -192,15 +193,29 @@
       }).catch(function (err) { showLogin(err.message); });
       return;
     }
+    // Anmeldung aus dem Team-Bereich (/admin) übernehmen
+    var team = null;
+    try { team = sessionStorage.getItem('nol_admin') || localStorage.getItem('nol_team'); } catch (e) { team = null; }
+    if (team) {
+      fetch('/api/team', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'me', token: team }) })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('login')); })
+        .then(function (me) {
+          if (me.role === 'lesen') { location.href = '/admin/'; return; }
+          boot({ session: team, email: me.name || 'Team', team: true });
+        })
+        .catch(function () { location.href = '/admin/'; });
+      return;
+    }
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { saved = null; }
     if (saved && saved.session && saved.exp * 1000 > Date.now()) boot(saved);
-    else showLogin();
+    else location.href = '/admin/';
   }
 
   function boot(data) {
     state.session = data.session;
     state.email = data.email;
+    state.team = !!data.team;
     $('#login-view').hidden = true;
     $('#app-view').hidden = false;
     $('#user-email').textContent = data.email;
