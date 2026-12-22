@@ -541,6 +541,97 @@ header{border-bottom:3px solid var(--ember)}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .nol-hide{display:none!important}
+/* ══ Ziele ══ */
+.gl-top{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.gl-total{display:grid;justify-items:center;gap:6px;text-align:center}
+.gl-total small{color:var(--muted);font-size:12px;max-width:170px}
+.ring{position:relative;display:inline-grid;place-items:center;flex:none}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-linecap:round}
+.ring .bg{stroke:#E8ECF2}
+.ring .fg{transition:stroke-dashoffset .8s cubic-bezier(.22,.61,.36,1)}
+.ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.ring .lbl b{font:600 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.ring .lbl b small{font-size:.5em;font-weight:500;margin-left:1px}
+.ring .lbl span{font:400 9.5px/1.3 var(--display);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-top:4px}
+.ring.sm .lbl b{font-size:15px}
+.gl-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
+.gl-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.gl-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.gl-tools select{width:auto}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.goal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:16px;align-content:start;position:relative;min-width:0}
+.goal-h>div{min-width:0}
+.goal-measure{min-width:0}
+.goal-h{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.goal-h h3{font:600 17px/1.3 "Source Serif 4",Georgia,serif;letter-spacing:0;margin:4px 0 6px}
+.goal-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 var(--display);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:#E3F3EA;color:#1E7A46}.pill.warn{background:#FFF1D6;color:#8A5A00}.pill.late{background:#FDE4E1;color:#B42318}
+.pill.done{background:#F6ECD9;color:#8A6420}.pill.run{background:#E5EDFB;color:#2350B8}.pill.off{background:#EEF0F3;color:#5A6880}
+.goal-why{font-size:13.5px;color:var(--muted);margin:0;white-space:pre-line}
+.goal-measure{font-size:14px;background:var(--paper);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.goal-measure .big{font:600 15px/1.3 var(--display)}
+.goal-bar{height:8px;background:#E8ECF2;border-radius:6px;overflow:hidden;position:relative}
+.goal-bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.goal-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
+.goal-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.goal-row input[type=text],.goal-row input[type=number]{width:120px;padding:9px 10px}
+.goal-steps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.goal-steps label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.goal-steps input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--ok);flex:none}
+.goal-steps .done span{text-decoration:line-through;color:var(--muted)}
+.rate{display:grid;gap:8px}
+.rate-row{display:flex;gap:12px;align-items:center}
+.rate-row input[type=range]{flex:1;accent-color:var(--ember)}
+.rate-row output{font:600 15px/1 var(--display);min-width:48px;text-align:right}
+.voters{display:flex;flex-wrap:wrap;gap:6px}
+.voter{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.goal-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.goal-log{display:grid;gap:6px;font-size:12.5px;color:var(--muted);max-height:180px;overflow:auto}
+.goal-log b{color:var(--ink);font-weight:500}
+.linkbtn{background:none;border:0;padding:0;font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.howto summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::after{content:"Anzeigen";font:400 11px/1 var(--display);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.howto[open] summary::after{content:"Ausblenden"}
+.howto[open] summary{margin-bottom:18px}
+.smart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.smart div{background:var(--paper);border-radius:12px;padding:14px;display:grid;gap:4px;align-content:start}
+.smart b{font:600 26px/1 "Source Serif 4",Georgia,serif;color:var(--ember)}
+.smart strong{font:600 13px/1.2 var(--display)}
+.smart span{font-size:12.5px;color:var(--muted)}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.ex div{border-radius:12px;padding:14px 16px;font-size:14px}
+.ex .bad{background:#FDECEA}.ex .good{background:#E7F4EC}
+.ex p{margin:4px 0 0}
+.kinds3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kinds3 div{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px;font-size:13px}
+.kinds3 strong{font:600 14px/1.2 var(--display)}
+.kinds3 em{font-style:normal;color:var(--muted)}
+.gl-check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:13px;background:var(--paper);padding:12px 14px;border-radius:10px}
+.gl-check .y{color:var(--ok)}.gl-check .n{color:var(--muted)}
+.st-list{display:grid;gap:8px}
+.st-item{display:flex;gap:8px;align-items:center}
+.st-item input[type=text]{flex:1}
+.st-item button{flex:none}
+.ov-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.ov-goal{display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px;cursor:pointer;background:none;border:0;padding:6px}
+.ov-goal:hover{opacity:.8}
+@media (max-width:760px){
+  .gl-top{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .gl-grid{grid-template-columns:1fr}
+  .smart{grid-template-columns:1fr 1fr}
+  .ex,.kinds3{grid-template-columns:1fr}
+  .goal{padding:18px}
+  .goal-h{gap:14px}
+  .pill{white-space:normal;line-height:1.25}
+  .goal-row input[type=text]{flex:1 1 110px;width:auto}
+  .goal-row input[type=text]+input[type=text]{flex-basis:100%;order:3}
+  .gl-grid{grid-template-columns:minmax(0,1fr)}
+  .gl-check{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -605,6 +696,7 @@ header{border-bottom:3px solid var(--ember)}
     <a class="mark" href="/" target="_blank" rel="noopener"><img src="/images/Logo_Schwarz_Transparent_KS.png" alt=""><span>Newness of Life<br><small>Team-Bereich</small></span></a>
     <nav class="tabs" role="tablist" aria-label="Bereiche">
       <button role="tab" data-tab="overview" aria-selected="true">Übersicht</button>
+      <button role="tab" data-tab="goals" aria-selected="false">Ziele</button>
       <button role="tab" data-tab="tasks" aria-selected="false">Aufgaben</button>
       <button role="tab" data-tab="cal" aria-selected="false">Kalender</button>
       <button role="tab" data-tab="plan" aria-selected="false">Planung</button>
@@ -631,6 +723,7 @@ header{border-bottom:3px solid var(--ember)}
     <div class="card"><div class="card-head"><div><p class="eyebrow">Was ansteht</p><h2 id="ov-tasks-h">Meine Aufgaben</h2></div><button class="btn ghost sm" type="button" data-go="tasks">Alle Aufgaben</button></div><div class="list" id="ov-tasks"></div></div>
     <div class="card"><div class="card-head"><div><p class="eyebrow">Team-Kalender</p><h2>Nächste Termine</h2></div><button class="btn ghost sm" type="button" data-go="cal">Kalender</button></div><div class="agenda" id="ov-cal"></div></div>
   </div>
+  <div class="card"><div class="card-head"><div><p class="eyebrow">Wie weit wir sind</p><h2>Unsere Ziele</h2></div><button class="btn ghost sm" type="button" data-go="goals">Alle Ziele</button></div><div class="ov-goals" id="ov-goals"></div></div>
   <div class="grid2">
     <div class="card nol-hide"><div class="bars" id="ov-topics"></div></div>
     <div class="card nol-hide"><div class="events" id="ov-events"></div></div>
@@ -641,6 +734,52 @@ header{border-bottom:3px solid var(--ember)}
     <div class="grid2"><div><h3 style="margin-bottom:12px">Geschlecht</h3><div class="bars" id="ov-gender"></div></div><div><h3 style="margin-bottom:12px">Altersgruppen</h3><div class="bars" id="ov-age"></div></div></div>
     <p class="muted" style="font-size:12px">Bei Anmeldungen zählt die Person, die angemeldet hat. Mitgebrachte Personen haben keine eigenen Angaben.</p>
   </div>
+</div>
+
+<!-- Ziele -->
+<div class="page" id="tab-goals" hidden>
+  <div class="card-head">
+    <div><p class="eyebrow">Was wir erreichen wollen – und wie weit wir sind</p><h1>Ziele</h1></div>
+    <button class="btn rw" id="gl-new" type="button">+ Neues Ziel</button>
+  </div>
+  <details class="card howto" id="gl-howto">
+    <summary><div><p class="eyebrow">Kurz erklärt</p><h2>Was ist ein gutes Ziel?</h2></div></summary>
+    <div style="display:grid;gap:18px">
+      <p class="muted" style="font-size:14.5px">Ein Ziel ist mehr als ein Wunsch. Ein gutes Ziel ist <b style="color:var(--ink)">messbar</b>: Am Ende kann jeder sehen, ob wir es geschafft haben – und unterwegs, wie weit wir sind. Dafür hilft die <b style="color:var(--ink)">SMART</b>-Regel:</p>
+      <div class="smart">
+        <div><b>S</b><strong>Spezifisch</strong><span>Genau sagen, was gemeint ist. Nicht „mehr Jugendarbeit“, sondern „Jugendabend jeden Freitag“.</span></div>
+        <div><b>M</b><strong>Messbar</strong><span>Eine Zahl oder klare Schritte, an denen man den Fortschritt sieht.</span></div>
+        <div><b>A</b><strong>Attraktiv</strong><span>Das Team weiß, warum es wichtig ist, und will es erreichen.</span></div>
+        <div><b>R</b><strong>Realistisch</strong><span>Herausfordernd, aber mit unseren Leuten und Mitteln schaffbar.</span></div>
+        <div><b>T</b><strong>Terminiert</strong><span>Es gibt ein Datum, bis wann es erreicht sein soll.</span></div>
+      </div>
+      <div class="ex">
+        <div class="bad"><strong>✗ Ungenau</strong><p>„Wir wollen mehr junge Leute erreichen.“</p></div>
+        <div class="good"><strong>✓ Messbar</strong><p>„Bis 30. Juni kommen im Schnitt 25 Jugendliche zum Jugendabend. Heute sind es 12.“</p></div>
+      </div>
+      <div><p class="eyebrow" style="margin-bottom:10px">So messen wir den Fortschritt</p>
+        <div class="kinds3">
+          <div><strong>🔢 Mit einer Zahl</strong><em>Von – bis, z. B. Besucher, Spenden in €, Mitarbeiter.</em><span>Ihr tragt regelmäßig den aktuellen Stand ein, der Kreis rechnet die Prozente aus.</span></div>
+          <div><strong>✅ In Schritten</strong><em>Mehrere Etappen, z. B. „Website neu“.</em><span>Jeder erledigte Schritt füllt den Kreis ein Stück weiter.</span></div>
+          <div><strong>💬 Nach Einschätzung</strong><em>Für Ziele, die man schwer zählen kann, z. B. „Gemeinschaft stärken“.</em><span>Jeder im Team gibt an, wie weit wir seiner Meinung nach sind. Der Kreis zeigt den Durchschnitt.</span></div>
+        </div>
+      </div>
+    </div>
+  </details>
+  <div class="card">
+    <div class="gl-top">
+      <div class="gl-total"><div id="gl-total"></div><small id="gl-total-sub"></small></div>
+      <div style="display:grid;gap:16px">
+        <div class="kpis" id="gl-kpis" style="border:0"></div>
+        <div class="gl-legend"><span><i style="background:#1E7A46"></i>Auf Kurs</span><span><i style="background:#D69200"></i>Braucht Aufmerksamkeit</span><span><i style="background:#B42318"></i>Überfällig</span><span><i style="background:#B98A3C"></i>Erreicht</span><span><i style="background:#2350B8"></i>Läuft (ohne Termin)</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="gl-tools noprint">
+    <div class="seg" role="group" aria-label="Filter" id="gl-seg"><button type="button" data-g="aktiv" aria-pressed="true">Aktiv</button><button type="button" data-g="erreicht" aria-pressed="false">Erreicht</button><button type="button" data-g="alle" aria-pressed="false">Alle</button></div>
+    <select id="gl-area"></select>
+  </div>
+  <div class="gl-grid" id="gl-grid"></div>
 </div>
 
 <!-- Aufgaben -->
@@ -1106,6 +1245,41 @@ header{border-bottom:3px solid var(--ember)}
   <div class="row"><button class="btn" type="submit" id="pj-save">Projekt anlegen</button><button class="btn red sm" type="button" id="pj-del" hidden>Projekt löschen</button><p class="msg" id="pj-msg"></p></div>
 </form></dialog>
 
+<!-- Dialog: Ziel -->
+<dialog id="gl-dlg"><form class="dlg" id="gl-form" method="dialog" novalidate>
+  <div class="dlg-h"><h2 id="gl-h">Neues Ziel</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f s4" for="g-title">Ziel *<input id="g-title" type="text" maxlength="140" placeholder="z. B. 25 Jugendliche beim Jugendabend"></label>
+    <label class="f s4" for="g-why">Warum ist das wichtig? <small>(optional)</small><textarea id="g-why" maxlength="1500" placeholder="Was ändert sich, wenn wir das erreichen? Für wen?"></textarea></label>
+    <label class="f" for="g-area">Bereich<select id="g-area"></select></label>
+    <label class="f" for="g-owner">Verantwortlich<select id="g-owner"></select></label>
+    <label class="f" for="g-start">Start<input id="g-start" type="date"></label>
+    <label class="f" for="g-due">Erreicht bis<input id="g-due" type="date"></label>
+    <fieldset class="s4" style="border:0;margin:0;padding:0;display:grid;gap:8px">
+      <legend class="eyebrow" style="margin-bottom:8px">Wie messen wir das?</legend>
+      <div class="modes" id="g-kind">
+        <label><input type="radio" name="g-kind" value="zahl" checked><span><b>🔢 Zahl</b><small>Von – bis, z. B. 12 → 25 Personen</small></span></label>
+        <label><input type="radio" name="g-kind" value="schritte"><span><b>✅ Schritte</b><small>Etappen zum Abhaken</small></span></label>
+        <label><input type="radio" name="g-kind" value="einschaetzung"><span><b>💬 Einschätzung</b><small>Team schätzt in %</small></span></label>
+      </div>
+    </fieldset>
+    <div class="s4 fgrid" id="g-zahl" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <label class="f" for="g-sv">Stand heute<input id="g-sv" type="text" inputmode="decimal" placeholder="12"></label>
+      <label class="f" for="g-tv">Ziel *<input id="g-tv" type="text" inputmode="decimal" placeholder="25"></label>
+      <label class="f" for="g-unit">Einheit<input id="g-unit" type="text" maxlength="30" placeholder="Personen, €, Posts …"></label>
+      <label class="f" for="g-cur" id="g-curwrap" hidden>Aktueller Stand<input id="g-cur" type="text" inputmode="decimal"></label>
+    </div>
+    <div class="s4" id="g-schritte" hidden style="display:grid;gap:10px">
+      <div class="st-list" id="g-steps"></div>
+      <button class="btn ghost sm" type="button" id="g-addstep" style="justify-self:start">+ Schritt</button>
+    </div>
+    <p class="s4 muted" id="g-einsch" hidden style="font-size:13.5px">Jeder im Team kann bei diesem Ziel angeben, wie weit wir seiner Meinung nach sind (0–100 %). Der Kreis zeigt den Durchschnitt aller Einschätzungen.</p>
+    <label class="f" for="g-status" id="g-statuswrap" hidden>Status<select id="g-status"><option value="aktiv">Aktiv</option><option value="erreicht">Erreicht</option><option value="pausiert">Pausiert</option><option value="archiviert">Archiviert</option></select></label>
+    <div class="s4"><p class="eyebrow" style="margin-bottom:8px">Ist das Ziel SMART?</p><div class="gl-check" id="g-check"></div></div>
+  </div>
+  <div class="row"><button class="btn" type="submit" id="g-save">Ziel anlegen</button><button class="btn red sm" type="button" id="g-del" hidden>Löschen</button><p class="msg" id="g-msg"></p></div>
+</form></dialog>
+
 <div id="tafel" hidden>
   <div class="top"><div><p class="eyebrow" style="color:rgba(255,255,255,.6);margin-bottom:12px">Newness of Life · Wir beten für</p><h2>Gebetspunkte</h2></div>
     <div class="row noprint"><button class="btn" type="button" onclick="window.print()">Drucken</button><button class="btn" type="button" id="tafel-close">Schließen</button></div></div>
@@ -1116,7 +1290,7 @@ header{border-bottom:3px solid var(--ember)}
   <button type="button" data-t="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button type="button" data-t="tasks"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Aufgaben<span class="badge" id="mn-badge" hidden></span></button>
   <button type="button" data-t="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
-  <button type="button" data-t="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 7l4 3.5M18 7l-4 3.5M6 17l4-3.5M18 17l-4-3.5"/></svg>Planung</button>
+  <button type="button" data-t="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Ziele</button>
   <button type="button" data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
 </nav>
 <dialog id="del-dlg" class="small"><div class="dlg">
@@ -1623,12 +1797,12 @@ const peopleOpts = () => [["alle", "Alle"], ...T.users.map((u) => [u.id, u.name]
 
 async function loadTeam() {
   try {
-    const [tm, tk, cl, pj, ct] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects"), api("content")]);
-    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects, content: ct };
+    const [tm, tk, cl, pj, ct, gl] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects"), api("content"), api("goals").catch(() => ({ goals: [] }))]);
+    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects, content: ct, goals: gl.goals || [] };
     ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
   } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
 }
-function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); }
+function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); renderGoals(); renderOvGoals(); }
 document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ── Aufgaben ── */
@@ -2197,7 +2371,7 @@ $("rs-form").addEventListener("submit", async (e) => {
 
 /* ══ Handy: Navigation unten, Aufgaben-Spalten, Kalender-Liste ══ */
 const MOB = matchMedia("(max-width:760px)");
-const MORE_TABS = { docs: "Dokumente", team: "Vision & Team" };
+const MORE_TABS = { plan: "Planung", docs: "Dokumente", team: "Vision & Team" };
 function syncMnav(name) {
   const key = MORE_TABS[name] ? "more" : name;
   document.querySelectorAll("#mnav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.t === key)));
@@ -2372,6 +2546,7 @@ $("ph-form").addEventListener("submit", async (e) => {
 
 /* ── Direktlinks (#task=…, #cal=…, #proj=…) z. B. aus Benachrichtigungen oder WhatsApp ── */
 function handleHash(h = location.hash) {
+  if (/^#ziele/.test(String(h))) { history.replaceState(null, "", location.pathname); goTab("goals"); return; }
   const m = String(h).match(/^#(task|cal|proj|reset-user|approve-user)=([\w-]+)/); if (!m) return;
   history.replaceState(null, "", location.pathname);
   if (m[1] === "task") { const t = T.tasks.find((x) => x.id === m[2]); goTab("tasks"); if (t) openTask(t); else toast("Aufgabe nicht gefunden"); }
@@ -2670,6 +2845,237 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
   });
   window.addEventListener("resize", () => { if (PJ && !$("pd-map").hidden) mmRender(); });
 })();
+
+/* ══ Ziele ══ */
+const GL = { filter: "aktiv", area: "" };
+let GEDIT = null;
+const GCOL = { ok: "#1E7A46", warn: "#D69200", late: "#B42318", done: "#B98A3C", run: "#2350B8", off: "#9AA4B5" };
+const fmtNum = (n) => Number(n || 0).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+const parseNum = (v) => { let s = String(v ?? "").trim().replace(/\s/g, ""); if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = s === "" ? NaN : Number(s); return Number.isFinite(n) ? n : NaN; };
+const fmtIn = (n) => String(Math.round(Number(n || 0) * 100) / 100).replace(".", ",");
+function goalPct(g) {
+  if (g.kind === "zahl") { const r = g.target - g.startValue; if (!r) return 0; return Math.max(0, Math.min(100, (g.current - g.startValue) / r * 100)); }
+  if (g.kind === "schritte") { const s = g.steps || []; return s.length ? s.filter((x) => x.done).length / s.length * 100 : 0; }
+  const v = Object.values(g.ratings || {}); return v.length ? v.reduce((a, x) => a + x.p, 0) / v.length : null;
+}
+// Soll-Fortschritt nach verstrichener Zeit (0–100) oder null ohne Termin
+function goalExpected(g) {
+  if (!g.due) return null;
+  const s = pd(g.start || (g.createdAt || "").slice(0, 10) || TODAY()).getTime(), e = pd(g.due).getTime() + 864e5, n = Date.now();
+  if (e <= s) return 100; return Math.max(0, Math.min(100, (n - s) / (e - s) * 100));
+}
+function goalState(g) {
+  const p = goalPct(g);
+  if (g.status === "erreicht" || (p != null && p >= 100)) return ["done", "Erreicht"];
+  if (g.status === "pausiert") return ["off", "Pausiert"];
+  if (g.status === "archiviert") return ["off", "Archiviert"];
+  if (g.due && g.due < TODAY()) return ["late", "Überfällig"];
+  const ex = goalExpected(g);
+  if (ex == null || p == null) return ["run", p == null ? "Noch keine Einschätzung" : "Läuft"];
+  return p >= ex - 10 ? ["ok", "Auf Kurs"] : ["warn", "Braucht Aufmerksamkeit"];
+}
+function ring(pct, color, size = 120, label = "erreicht", sm = false) {
+  const sw = size >= 110 ? 11 : 7, r = (size - sw) / 2, c = 2 * Math.PI * r;
+  const w = el("div", "ring" + (sm ? " sm" : "")); w.style.width = w.style.height = size + "px";
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", size); svg.setAttribute("height", size); svg.setAttribute("viewBox", `0 0 ${size} ${size}`); svg.setAttribute("aria-hidden", "true");
+  const mk = (cls) => { const k = document.createElementNS(ns, "circle"); k.setAttribute("cx", size / 2); k.setAttribute("cy", size / 2); k.setAttribute("r", r); k.setAttribute("class", cls); k.setAttribute("stroke-width", sw); return k; };
+  const bg = mk("bg"), fg = mk("fg"); fg.setAttribute("stroke", color); fg.setAttribute("stroke-dasharray", c); fg.setAttribute("stroke-dashoffset", c);
+  svg.append(bg, fg); w.appendChild(svg);
+  requestAnimationFrame(() => requestAnimationFrame(() => fg.setAttribute("stroke-dashoffset", c * (1 - Math.max(0, Math.min(100, pct ?? 0)) / 100))));
+  const l = el("div", "lbl"); const b = el("b", null, pct == null ? "–" : String(Math.round(pct))); if (pct != null) b.appendChild(el("small", null, "%"));
+  l.appendChild(b); if (label) l.appendChild(el("span", null, label)); w.appendChild(l);
+  w.setAttribute("role", "img"); w.setAttribute("aria-label", (pct == null ? "noch kein Wert" : Math.round(pct) + " Prozent") + " " + (label || ""));
+  return w;
+}
+function goalList() {
+  return (T.goals || []).filter((g) => {
+    const st = goalState(g)[0];
+    if (GL.filter === "aktiv" && (st === "done" || g.status === "archiviert")) return false;
+    if (GL.filter === "erreicht" && st !== "done") return false;
+    if (GL.area && g.area !== GL.area) return false;
+    return true;
+  }).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.title.localeCompare(b.title));
+}
+function renderGoals() {
+  const all = (T.goals || []).filter((g) => g.status !== "archiviert");
+  const active = all.filter((g) => goalState(g)[0] !== "done" && g.status !== "pausiert");
+  const vals = active.map(goalPct).filter((p) => p != null);
+  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  const tot = $("gl-total"); tot.textContent = ""; tot.appendChild(ring(avg, GCOL.done, 150, "im Schnitt"));
+  $("gl-total-sub").textContent = active.length ? "Durchschnitt aller " + active.length + " aktiven Ziele" : "Noch keine aktiven Ziele";
+  const cnt = (k) => all.filter((g) => goalState(g)[0] === k).length;
+  kpis("gl-kpis", [["Aktive Ziele", active.length, (T.goals || []).length + " insgesamt"], ["Auf Kurs", cnt("ok"), "im Zeitplan"],
+    ["Aufmerksamkeit", cnt("warn") + cnt("late"), cnt("late") ? cnt("late") + " überfällig" : "hinter dem Zeitplan", cnt("warn") + cnt("late") > 0], ["Erreicht", cnt("done"), "geschafft 🎉"]]);
+  const areas = [...new Set([...(T.areas || []), ...(T.goals || []).map((g) => g.area).filter(Boolean)])];
+  fillSelect($("gl-area"), [["", "Alle Bereiche"], ...areas.map((a) => [a, a])], GL.area);
+  document.querySelectorAll("#gl-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g === GL.filter)));
+  $("gl-new").hidden = RO();
+  if (!(T.goals || []).length) $("gl-howto").open = true;
+  const grid = $("gl-grid"); grid.textContent = "";
+  const list = goalList();
+  if (!list.length) {
+    const e = el("div", "card"); e.appendChild(el("p", "empty", (T.goals || []).length ? "Keine Ziele in dieser Ansicht." : "Noch keine Ziele. Leg das erste an – oben steht kurz, worauf es ankommt."));
+    if (!RO() && !(T.goals || []).length) { const b = el("button", "btn", "+ Erstes Ziel anlegen"); b.type = "button"; b.style.justifySelf = "start"; b.onclick = () => openGoal(); e.appendChild(b); }
+    grid.appendChild(e); return;
+  }
+  list.forEach((g) => grid.appendChild(goalCard(g)));
+}
+function goalCard(g) {
+  const p = goalPct(g), [st, stLabel] = goalState(g), col = GCOL[st];
+  const c = el("article", "goal"); c.id = "goal-" + g.id;
+  const h = el("div", "goal-h"); h.appendChild(ring(p, col, 112, g.kind === "einschaetzung" ? "geschätzt" : "erreicht"));
+  const hd = el("div"); hd.appendChild(el("p", "eyebrow", g.area || "Ziel")); hd.appendChild(el("h3", null, g.title));
+  const meta = el("div", "goal-meta"); meta.appendChild(el("span", "pill " + st, stLabel));
+  if (g.due) meta.appendChild(el("span", null, "bis " + pd(g.due).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })));
+  meta.appendChild(whoTag(g.owner || "alle"));
+  hd.appendChild(meta); h.appendChild(hd); c.appendChild(h);
+  if (g.why) c.appendChild(el("p", "goal-why", g.why));
+  const m = el("div", "goal-measure"); const canEdit = !RO();
+  const ex = goalExpected(g);
+  const bar = (pct) => { const b = el("div", "goal-bar"); const i = el("i"); i.style.width = Math.max(0, Math.min(100, pct || 0)) + "%"; i.style.background = col; b.appendChild(i);
+    if (ex != null && st !== "done") { const e = el("em"); e.style.left = "calc(" + ex + "% - 1px)"; e.title = "Soll nach Zeitplan: " + Math.round(ex) + " %"; b.appendChild(e); } return b; };
+  if (g.kind === "zahl") {
+    m.appendChild(el("div", "big", fmtNum(g.current) + " von " + fmtNum(g.target) + (g.unit ? " " + g.unit : "")));
+    m.appendChild(bar(p));
+    const left = g.target - g.current;
+    m.appendChild(el("small", "muted", "Start: " + fmtNum(g.startValue) + (g.unit ? " " + g.unit : "") + (left && Math.sign(left) === Math.sign(g.target - g.startValue) ? " · noch " + fmtNum(Math.abs(left)) + " bis zum Ziel" : "") + (ex != null && st !== "done" ? " · Soll heute: " + Math.round(ex) + " %" : "")));
+    if (canEdit) {
+      const row = el("div", "goal-row"); const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.placeholder = "Neuer Stand"; inp.setAttribute("aria-label", "Neuer Stand");
+      const note = el("input"); note.type = "text"; note.placeholder = "Notiz (optional)"; note.maxLength = 200; note.style.flex = "1"; note.style.width = "auto";
+      const b = el("button", "btn sm", "Eintragen"); b.type = "button";
+      b.onclick = async () => { const v = parseNum(inp.value); if (!Number.isFinite(v)) { toast("Bitte eine Zahl eintragen."); inp.focus(); return; }
+        b.disabled = true; try { const r = await api("goalProgress", { id: g.id, value: v, note: note.value.trim() }); updGoal(r.goal); toast("Stand gespeichert"); } catch { toast("Konnte nicht speichern."); b.disabled = false; } };
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); b.click(); } });
+      row.append(inp, note, b); m.appendChild(row);
+    }
+  } else if (g.kind === "schritte") {
+    const s = g.steps || [], d = s.filter((x) => x.done).length;
+    m.appendChild(el("div", "big", d + " von " + s.length + " Schritten erledigt"));
+    m.appendChild(bar(p));
+    const ul = el("ul", "goal-steps");
+    s.forEach((x) => { const li = el("li", x.done ? "done" : ""); const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.checked = x.done; cb.disabled = !canEdit;
+      cb.onchange = async () => { cb.disabled = true; try { const r = await api("goalProgress", { id: g.id, step: x.id, done: cb.checked }); updGoal(r.goal); } catch { toast("Konnte nicht speichern."); cb.checked = !cb.checked; cb.disabled = false; } };
+      lab.append(cb, el("span", null, x.text)); li.appendChild(lab); ul.appendChild(li); });
+    m.appendChild(ul);
+  } else {
+    const rs = Object.entries(g.ratings || {});
+    m.appendChild(el("div", "big", rs.length ? "Ø " + Math.round(p) + " % aus " + rs.length + (rs.length === 1 ? " Einschätzung" : " Einschätzungen") : "Noch keine Einschätzung"));
+    if (rs.length) { m.appendChild(bar(p)); const v = el("div", "voters"); rs.sort((a, b) => b[1].p - a[1].p).forEach(([, r]) => { const x = el("span", "voter", r.name + ": " + r.p + " %"); if (r.note) x.title = r.note; v.appendChild(x); }); m.appendChild(v); }
+    if (!ME?.root) {
+      const mine = g.ratings?.[ME?.id];
+      const rt = el("div", "rate"); rt.appendChild(el("label", "eyebrow", mine ? "Deine Einschätzung ändern" : "Wie weit sind wir? Deine Einschätzung"));
+      const row = el("div", "rate-row"); const rg = el("input"); rg.type = "range"; rg.min = 0; rg.max = 100; rg.step = 5; rg.value = mine ? mine.p : 50; rg.setAttribute("aria-label", "Einschätzung in Prozent");
+      const out = el("output", null, rg.value + " %"); rg.oninput = () => { out.textContent = rg.value + " %"; };
+      const b = el("button", "btn sm", mine ? "Ändern" : "Abgeben"); b.type = "button";
+      b.onclick = async () => { b.disabled = true; try { const r = await api("rateGoal", { id: g.id, percent: Number(rg.value) }); updGoal(r.goal); toast("Danke für deine Einschätzung!"); } catch { toast("Konnte nicht speichern."); b.disabled = false; } };
+      row.append(rg, out, b); rt.appendChild(row); m.appendChild(rt);
+    }
+  }
+  c.appendChild(m);
+  const f = el("div", "goal-foot");
+  const lg = el("button", "linkbtn", "Verlauf (" + (g.log || []).length + ")"); lg.type = "button";
+  const logBox = el("div", "goal-log"); logBox.hidden = true;
+  (g.log || []).slice().reverse().forEach((x) => { const d = el("div"); d.appendChild(el("b", null, new Date(x.at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " · " + x.by + ": "));
+    d.appendChild(document.createTextNode(x.value != null ? fmtNum(x.prev) + " → " + fmtNum(x.value) + (g.unit ? " " + g.unit : "") + (x.text ? " – " + x.text : "") : x.text)); logBox.appendChild(d); });
+  lg.onclick = () => { logBox.hidden = !logBox.hidden; };
+  f.appendChild(lg);
+  if (canEdit) { const e = el("button", "btn ghost sm", "Bearbeiten"); e.type = "button"; e.onclick = () => openGoal(g); f.appendChild(e); }
+  c.append(f, logBox);
+  return c;
+}
+function updGoal(g) { T.goals = (T.goals || []).filter((x) => x.id !== g.id).concat(g); renderGoals(); renderOvGoals(); }
+document.querySelectorAll("#gl-seg button").forEach((b) => b.addEventListener("click", () => { GL.filter = b.dataset.g; renderGoals(); }));
+$("gl-area").addEventListener("change", () => { GL.area = $("gl-area").value; renderGoals(); });
+$("gl-new").addEventListener("click", () => openGoal());
+
+/* Dialog */
+const gKind = () => document.querySelector('input[name="g-kind"]:checked').value;
+function stepRow(s = { text: "" }) {
+  const r = el("div", "st-item"); r.dataset.id = s.id || ""; r.dataset.done = s.done ? "1" : "";
+  const i = el("input"); i.type = "text"; i.maxLength = 160; i.value = s.text; i.placeholder = "z. B. Texte schreiben"; i.addEventListener("input", goalCheck);
+  i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const n = stepRow(); r.after(n); n.querySelector("input").focus(); } });
+  const x = el("button", "x", "Entfernen"); x.type = "button"; x.onclick = () => { r.remove(); goalCheck(); };
+  r.append(i, x); return r;
+}
+function goalKindUI() {
+  const k = gKind();
+  $("g-zahl").hidden = k !== "zahl"; $("g-schritte").hidden = k !== "schritte"; $("g-einsch").hidden = k !== "einschaetzung";
+  if (k === "schritte" && !$("g-steps").children.length) { $("g-steps").append(stepRow(), stepRow()); }
+  goalCheck();
+}
+document.querySelectorAll('input[name="g-kind"]').forEach((r) => r.addEventListener("change", goalKindUI));
+$("g-addstep").addEventListener("click", () => { const n = stepRow(); $("g-steps").appendChild(n); n.querySelector("input").focus(); });
+["g-title", "g-why", "g-due", "g-owner", "g-sv", "g-tv"].forEach((id) => $(id).addEventListener("input", goalCheck));
+$("g-owner").addEventListener("change", goalCheck);
+function goalCheck() {
+  const k = gKind(), title = $("g-title").value.trim();
+  const measurable = k === "zahl" ? Number.isFinite(parseNum($("g-tv").value)) && $("g-tv").value.trim() !== "" : k === "schritte" ? [...$("g-steps").querySelectorAll("input")].filter((i) => i.value.trim()).length >= 2 : true;
+  const items = [
+    [title.length >= 8, "Spezifisch: klar benannt, worum es geht"],
+    [measurable, k === "einschaetzung" ? "Messbar: per Team-Einschätzung (weiches Ziel)" : k === "zahl" ? "Messbar: Zielwert eingetragen" : "Messbar: mindestens 2 Schritte"],
+    [!!$("g-why").value.trim(), "Attraktiv: Begründung („Warum?“) ausgefüllt"],
+    [$("g-owner").value && $("g-owner").value !== "alle", "Jemand ist verantwortlich"],
+    [!!$("g-due").value, "Terminiert: Datum gesetzt"],
+  ];
+  const box = $("g-check"); box.textContent = "";
+  items.forEach(([ok, t]) => box.appendChild(el("div", ok ? "y" : "n", (ok ? "✓ " : "○ ") + t)));
+}
+function openGoal(g) {
+  GEDIT = g || null;
+  $("gl-h").textContent = g ? "Ziel bearbeiten" : "Neues Ziel";
+  $("g-save").textContent = g ? "Speichern" : "Ziel anlegen";
+  $("g-title").value = g?.title || ""; $("g-why").value = g?.why || "";
+  const areas = [...new Set([...(T.areas || []), g?.area].filter(Boolean))];
+  fillSelect($("g-area"), [["", "– kein Bereich –"], ...areas.map((a) => [a, a])], g?.area || "");
+  fillSelect($("g-owner"), peopleOpts(), g ? g.owner : (ME?.root ? "alle" : ME?.id));
+  $("g-start").value = g?.start || TODAY(); $("g-due").value = g?.due || "";
+  document.querySelectorAll('input[name="g-kind"]').forEach((r) => { r.checked = r.value === (g?.kind || "zahl"); });
+  $("g-sv").value = g && g.kind === "zahl" ? fmtIn(g.startValue) : ""; $("g-tv").value = g && g.kind === "zahl" ? fmtIn(g.target) : ""; $("g-unit").value = g?.unit || "";
+  $("g-cur").value = g && g.kind === "zahl" ? fmtIn(g.current) : ""; $("g-curwrap").hidden = !(g && g.kind === "zahl");
+  $("g-steps").textContent = ""; (g?.steps || []).forEach((s) => $("g-steps").appendChild(stepRow(s)));
+  $("g-statuswrap").hidden = !g; $("g-status").value = g?.status || "aktiv";
+  $("g-del").hidden = !g; $("g-msg").textContent = "";
+  goalKindUI();
+  $("gl-dlg").showModal(); if (!g) $("g-title").focus();
+}
+$("gl-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const k = gKind(), msg = $("g-msg");
+  const goal = { id: GEDIT?.id, title: $("g-title").value.trim(), why: $("g-why").value.trim(), area: $("g-area").value, owner: $("g-owner").value,
+    start: $("g-start").value, due: $("g-due").value, kind: k, unit: $("g-unit").value.trim(), status: GEDIT ? $("g-status").value : "aktiv" };
+  if (!goal.title) { msg.textContent = "Bitte gib dem Ziel einen Namen."; $("g-title").focus(); return; }
+  if (k === "zahl") {
+    const sv = $("g-sv").value.trim() === "" ? 0 : parseNum($("g-sv").value), tv = parseNum($("g-tv").value);
+    if (!Number.isFinite(tv) || $("g-tv").value.trim() === "") { msg.textContent = "Bitte einen Zielwert eintragen (eine Zahl)."; $("g-tv").focus(); return; }
+    if (!Number.isFinite(sv)) { msg.textContent = "„Stand heute“ muss eine Zahl sein."; $("g-sv").focus(); return; }
+    if (sv === tv) { msg.textContent = "Ziel und Stand heute sind gleich – dann ist das Ziel schon erreicht."; return; }
+    goal.startValue = sv; goal.target = tv;
+    if (GEDIT && GEDIT.kind === "zahl") { const cv = parseNum($("g-cur").value); goal.current = Number.isFinite(cv) ? cv : GEDIT.current; } else goal.current = sv;
+  }
+  if (k === "schritte") {
+    goal.steps = [...$("g-steps").children].map((r) => ({ id: r.dataset.id, text: r.querySelector("input").value.trim(), done: !!r.dataset.done })).filter((s) => s.text);
+    if (!goal.steps.length) { msg.textContent = "Bitte mindestens einen Schritt eintragen."; return; }
+  }
+  $("g-save").disabled = true; msg.textContent = "";
+  try { const r = await api("saveGoal", { goal }); $("gl-dlg").close(); updGoal(r.goal); toast(GEDIT ? "Ziel gespeichert" : "Ziel angelegt 🎯"); }
+  catch (err) { msg.textContent = "Konnte nicht speichern. Bitte nochmal versuchen."; }
+  finally { $("g-save").disabled = false; }
+});
+$("g-del").addEventListener("click", async () => {
+  if (!GEDIT || !confirm("Ziel „" + GEDIT.title + "“ wirklich löschen? Der Verlauf geht dabei verloren. Tipp: Statt löschen kannst du es auf „Archiviert“ setzen.")) return;
+  try { await api("deleteGoal", { id: GEDIT.id }); T.goals = T.goals.filter((x) => x.id !== GEDIT.id); $("gl-dlg").close(); renderGoals(); renderOvGoals(); toast("Ziel gelöscht"); } catch { toast("Konnte nicht löschen."); }
+});
+
+/* Übersicht: Ziele auf einen Blick */
+function renderOvGoals() {
+  const box = $("ov-goals"); if (!box) return; box.textContent = "";
+  const act = (T.goals || []).filter((g) => g.status !== "archiviert" && g.status !== "pausiert" && goalState(g)[0] !== "done")
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999")).slice(0, 6);
+  if (!act.length) { box.appendChild(el("p", "empty", (T.goals || []).length ? "Alle Ziele erreicht oder pausiert. 🎉" : "Noch keine Ziele angelegt.")); return; }
+  act.forEach((g) => { const [st] = goalState(g); const b = el("button", "ov-goal"); b.type = "button"; b.append(ring(goalPct(g), GCOL[st], 92, "", true), el("span", null, g.title));
+    b.onclick = () => { goTab("goals"); setTimeout(() => $("goal-" + g.id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80); }; box.appendChild(b); });
+}
 
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); renderTeamAll(); }
 

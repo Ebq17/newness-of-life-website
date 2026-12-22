@@ -25,7 +25,7 @@ const notify = async (uids, payload) => { try { await sendPush(uids, payload); }
 
 // Nur für Admins (Emmanuel / Haupt-Passwort): Konten, Spendendaten, Sicherungen.
 // „Nur ansehen“: darf lesen, kommentieren, eigene Aufgaben abhaken, eigenes Konto pflegen
-const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
+const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "goals", "rateGoal", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
   "changePassword", "saveMyPhone", "pushInfo", "pushSubscribe", "pushUnsubscribe", "pushTest"]);
 const ADMIN_ONLY = new Set(["inviteUser", "saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "backup", "backupToDrive", "renewIcal"]);
 
@@ -504,6 +504,77 @@ export default async (req) => {
       const id = clean(b.id, 40);
       if (b.withTasks) for (const t of await loadTeamItems("task/")) if (t.project === id) await st.delete("task/" + t.id);
       await st.delete("proj/" + id);
+      return json({ ok: true });
+    }
+
+    /* ── Ziele (messbar, mit Fortschritt) ── */
+    case "goals":
+      return json({ goals: await loadTeamItems("goal/") });
+
+    case "saveGoal": {
+      const x = b.goal || {};
+      if (!clean(x.title)) return json({ error: "pflichtfelder" }, 400);
+      const st = await store("team");
+      const old = x.id ? await st.get("goal/" + clean(x.id, 40), { type: "json" }) : null;
+      const now = new Date().toISOString();
+      const num = (v) => { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+      const kind = oneOf(x.kind, ["zahl", "schritte", "einschaetzung"], "zahl");
+      const steps = (Array.isArray(x.steps) ? x.steps : []).slice(0, 40).map((s) => ({ id: clean(s.id, 20) || "s" + rid(3), text: clean(s.text, 160), done: !!s.done, doneAt: s.done ? clean(s.doneAt, 30) || now : "" })).filter((s) => s.text);
+      const g = {
+        ...(old || {}),
+        id: old?.id || "g-" + Date.now().toString(36) + rid(2),
+        title: clean(x.title, 140), why: clean(x.why, 1500), area: clean(x.area, 60), owner: clean(x.owner, 40) || "alle",
+        due: isDate(x.due) ? x.due : "", start: isDate(x.start) ? x.start : (old?.start || now.slice(0, 10)),
+        kind, unit: clean(x.unit, 30), startValue: num(x.startValue), target: num(x.target),
+        current: old && old.kind === kind && kind === "zahl" && x.current === undefined ? old.current : num(x.current ?? x.startValue),
+        steps, status: oneOf(x.status, ["aktiv", "erreicht", "pausiert", "archiviert"], "aktiv"),
+        ratings: old?.ratings || {}, log: old?.log || [],
+        createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || now, updatedAt: now, updatedBy: me.name,
+      };
+      if (kind === "zahl" && g.target === g.startValue) return json({ error: "ziel_gleich_start" }, 400);
+      if (kind === "schritte" && !steps.length) return json({ error: "schritte_fehlen" }, 400);
+      if (!old) g.log = [{ at: now, by: me.name, text: "Ziel angelegt" }];
+      await st.setJSON("goal/" + g.id, g);
+      if (!old) await notify(await recipients("alle", me.id), { title: "🎯 Neues Ziel: " + g.title, body: "von " + me.name, url: ADMIN_URL + "#ziele", tag: "goal-" + g.id });
+      return json({ ok: true, goal: g });
+    }
+
+    case "goalProgress": {
+      const st = await store("team");
+      const g = await st.get("goal/" + clean(b.id, 40), { type: "json" });
+      if (!g) return json({ error: "nicht_gefunden" }, 404);
+      const now = new Date().toISOString();
+      if (g.kind === "zahl") {
+        const n = Number(String(b.value ?? "").replace(",", "."));
+        if (!Number.isFinite(n)) return json({ error: "zahl" }, 400);
+        const prev = g.current; g.current = Math.round(n * 100) / 100;
+        g.log = [...(g.log || []), { at: now, by: me.name, value: g.current, prev, text: clean(b.note, 300) }].slice(-60);
+      } else if (g.kind === "schritte") {
+        const s = (g.steps || []).find((x) => x.id === clean(b.step, 20));
+        if (!s) return json({ error: "nicht_gefunden" }, 404);
+        s.done = !!b.done; s.doneAt = s.done ? now : "";
+        g.log = [...(g.log || []), { at: now, by: me.name, text: (s.done ? "✓ " : "↺ ") + s.text }].slice(-60);
+      } else return json({ error: "falsche_art" }, 400);
+      g.updatedAt = now; g.updatedBy = me.name;
+      await st.setJSON("goal/" + g.id, g);
+      return json({ ok: true, goal: g });
+    }
+
+    case "rateGoal": {
+      const st = await store("team");
+      const g = await st.get("goal/" + clean(b.id, 40), { type: "json" });
+      if (!g) return json({ error: "nicht_gefunden" }, 404);
+      const p = Math.max(0, Math.min(100, Math.round(Number(b.percent) || 0)));
+      const now = new Date().toISOString();
+      g.ratings = { ...(g.ratings || {}), [me.id]: { p, name: me.name, at: now, note: clean(b.note, 300) } };
+      g.log = [...(g.log || []), { at: now, by: me.name, text: "Einschätzung: " + p + " %" + (b.note ? " – " + clean(b.note, 200) : "") }].slice(-60);
+      g.updatedAt = now;
+      await st.setJSON("goal/" + g.id, g);
+      return json({ ok: true, goal: g });
+    }
+
+    case "deleteGoal": {
+      await (await store("team")).delete("goal/" + clean(b.id, 40));
       return json({ ok: true });
     }
 

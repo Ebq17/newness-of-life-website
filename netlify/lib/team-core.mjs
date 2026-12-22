@@ -281,7 +281,8 @@ export async function buildBackup() {
   const tasks = await loadTeamItems("task/");
   const calendar = await loadTeamItems("cal/");
   const projects = await loadTeamItems("proj/");
-  return { createdAt: new Date().toISOString(), site: "newnessoflife.de", events, docs, links, team, tasks, calendar, projects };
+  const goals = await loadTeamItems("goal/");
+  return { createdAt: new Date().toISOString(), site: "newnessoflife.de", events, docs, links, team, tasks, calendar, projects, goals };
 }
 
 /* ── Ticket per E-Mail (Brevo) ────────────────────────────────── */
