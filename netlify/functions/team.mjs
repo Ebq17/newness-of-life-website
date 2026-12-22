@@ -405,7 +405,7 @@ export default async (req) => {
         title: clean(c.title, 120), type: oneOf(c.type, CAL_TYPES, "Treffen"),
         date: c.date, endDate: isDate(c.endDate) && c.endDate > c.date ? c.endDate : "",
         allDay, time: allDay ? "" : c.time, endTime: !allDay && isTime(c.endTime) ? c.endTime : "",
-        place: clean(c.place, 140), who: clean(c.who, 40) || "alle", note: clean(c.note, 2000),
+        place: clean(c.place, 140), who: clean(c.who, 40) || "alle", note: clean(c.note, 2000), host: clean(c.host, 120), link: (clean(c.link, 400).match(/^https?:\/\/\S+$/) || [""])[0],
         remind: oneOf(String(c.remind ?? "1d"), CAL_REMIND, "1d"), project: clean(c.project, 40),
         // Planung des Abends
         thema: clean(c.thema, 200), team: clean(c.team, 1500), marketing: clean(c.marketing, 1500), ziel: clean(c.ziel, 1500),

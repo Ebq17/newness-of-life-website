@@ -354,6 +354,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .ym-n span.own{background:#FBEDEF;color:#C8102E;font-weight:600}
 .ym-n span.own.none{background:var(--paper);color:var(--muted);font-weight:400}
 .ym-n span.ext{font-weight:600}
+.ym-n span.guest,.ym-sum span.guest{background:#E0F2F3;color:#0E7C86;font-weight:600}
 .ym-n span.tot{background:var(--ink);color:#fff;font-weight:600}
 .ym-ev{display:grid;gap:3px;font-size:12px}
 .ym-ev div{display:grid;grid-template-columns:8px 24px 1fr;gap:6px;align-items:center;cursor:pointer;min-width:0}
@@ -920,7 +921,7 @@ header{border-bottom:3px solid var(--ember)}
 <div class="page" id="tab-cal" hidden>
   <div class="card-head">
     <div><p class="eyebrow">Treffen, Schulungen, Proben, Events</p><h1>Kalender</h1></div>
-    <button class="btn rw" id="cl-new" type="button">+ Neuer Termin</button>
+    <div class="row" style="gap:8px"><button class="btn ghost rw" id="cl-ext" type="button">+ Event von anderen</button><button class="btn rw" id="cl-new" type="button">+ Neuer Termin</button></div>
   </div>
   <div class="card">
     <div class="cal-head">
@@ -1276,6 +1277,10 @@ header{border-bottom:3px solid var(--ember)}
     <label class="f s4" for="c-title">Titel *<input id="c-title" type="text" maxlength="120" placeholder="z. B. Leitungstreffen"></label>
     <label class="f" for="c-type">Art<select id="c-type"></select></label>
     <label class="f" for="c-who">Für wen<select id="c-who"></select></label>
+    <div class="s4 fgrid c-host" id="c-hostbox" hidden style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <label class="f" for="c-host">Event von <small>(wer lädt ein?)</small><input id="c-host" type="text" maxlength="120" placeholder="z. B. Gemeinde XY, CLGI Frankfurt"></label>
+      <label class="f" for="c-link">Link <small>(Flyer, Anmeldung, optional)</small><input id="c-link" type="url" maxlength="400" placeholder="https://…"></label>
+    </div>
     <label class="f" for="c-date">Datum *<input id="c-date" type="date"></label>
     <label class="f" for="c-end">Bis <small>(mehrtägig, optional)</small><input id="c-end" type="date"></label>
     <label class="check s4"><input type="checkbox" id="c-allday"> Ganztägig</label>
@@ -2096,7 +2101,7 @@ let CM = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMo
 const MONL = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 function itemsOn(day) {
   const out = [];
-  T.entries.filter((c) => c.date <= day && day <= (c.endDate || c.date)).forEach((c) => out.push({ k: "team", time: c.time, title: c.title, ref: c }));
+  T.entries.filter((c) => c.date <= day && day <= (c.endDate || c.date)).forEach((c) => out.push({ k: "team", time: c.time, title: c.title + (c.host ? " · von " + c.host : ""), ref: c }));
   T.events.filter((e) => e.date === day).forEach((e) => out.push({ k: "web", time: e.time, title: e.title, ref: e }));
   (T.ext || []).filter((e) => e.date <= day && day <= (e.endDate || e.date)).forEach((e) => out.push({ k: "ext", time: e.time, title: e.title, ref: e }));
   T.tasks.filter((t) => t.due === day && t.status !== "erledigt").forEach((t) => out.push({ k: "task", time: "", title: "✓ " + t.title, ref: t }));
@@ -2167,7 +2172,7 @@ function renderCal() {
 }
 function agendaItems(days) {
   const from = TODAY(), to = addDays(from, days), out = [];
-  T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.thema, c.place || (c.time ? "" : "Ort & Uhrzeit folgen")].filter(Boolean).join(" · "), ref: c }));
+  T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.host ? "von " + c.host : "", c.thema, c.place || (c.time ? "" : "Ort & Uhrzeit folgen")].filter(Boolean).join(" · "), ref: c }));
   T.events.filter((e) => e.date >= from && e.date <= to).forEach((e) => out.push({ k: "web", date: e.date, time: e.time, title: e.title, sub: ["Event", e.place].filter(Boolean).join(" · "), ref: e }));
   (T.ext || []).filter((e) => (e.endDate || e.date) >= from && e.date <= to).forEach((e) => out.push({ k: "ext", date: e.date < from ? from : e.date, time: e.time, title: e.title, sub: e.place || "", ref: e }));
   return out.sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")));
@@ -2218,17 +2223,20 @@ function monthEvents(ym) {
   const own = [...T.events.filter((e) => inM(e.date)).map((e) => ({ k: "web", date: e.date, time: e.time, title: e.title, ref: e })),
     ...T.entries.filter((c) => OWN_EVENT_TYPES.includes(c.type) && inM(c.date, c.endDate)).map((c) => ({ k: "team", date: c.date, time: c.time, title: c.title, ref: c }))]
     .filter((x, i, a) => a.findIndex((y) => y.title === x.title && y.date === x.date) === i);
+  const guest = T.entries.filter((c) => c.type === "Externes Event" && inM(c.date, c.endDate)).map((c) => ({ k: "team", guest: true, date: c.date, time: c.time, title: c.title + (c.host ? " · " + c.host : ""), ref: c }));
   const ext = (T.ext || []).filter((e) => inM(e.date, e.endDate)).map((e) => ({ k: "ext", date: e.date, time: e.time, title: e.title, ref: e }));
   const by = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
-  return { own: own.sort(by), ext: ext.sort(by) };
+  return { own: own.sort(by), guest: guest.sort(by), ext: ext.sort(by) };
 }
 function renderYear() {
   const box = $("cl-year"); box.textContent = ""; const Y = CM.getFullYear(), today = TODAY();
   { // Jahresübersicht oben
-    let o = 0, x = 0; const perCal = {};
-    for (let m = 0; m < 12; m++) { const ev = monthEvents(`${Y}-${String(m + 1).padStart(2, "0")}`); o += ev.own.length; x += ev.ext.length; ev.ext.forEach((e) => { perCal[e.ref.calName] = (perCal[e.ref.calName] || 0) + 1; }); }
+    let o = 0, x = 0, gs = 0; const perCal = {};
+    for (let m = 0; m < 12; m++) { const ev = monthEvents(`${Y}-${String(m + 1).padStart(2, "0")}`); o += ev.own.length; gs += ev.guest.length; x += ev.ext.length; ev.ext.forEach((e) => { perCal[e.ref.calName] = (perCal[e.ref.calName] || 0) + 1; }); }
+    x += gs;
     const sum = el("div", "ym-sum"); sum.appendChild(el("b", null, "Events " + Y));
     const a = el("span", "own", o + " eigene"); sum.appendChild(a);
+    if (gs) sum.appendChild(el("span", "guest", gs + " von anderen"));
     Object.entries(perCal).forEach(([name, n]) => { const c = (T.extCals || []).find((z) => z.name === name); const sp = el("span", "ext", n + " " + name); if (c) { sp.style.background = c.color + "1f"; sp.style.color = c.color; } sum.appendChild(sp); });
     sum.appendChild(el("span", "tot", (o + x) + " gesamt"));
     box.appendChild(sum);
@@ -2241,20 +2249,22 @@ function renderYear() {
     const ents = T.entries.filter((c) => c.date.slice(0, 7) === ym && c.type !== "Entfällt"), evs = T.events.filter((e) => e.date.slice(0, 7) === ym);
     const tasks = monthTasks(ym), open = tasks.filter((t) => t.status !== "erledigt"), late = open.filter((t) => t.due < today);
     const n = el("div", "ym-n");
-    const mev = monthEvents(ym), others = ents.filter((c) => !OWN_EVENT_TYPES.includes(c.type));
+    const mev = monthEvents(ym), others = ents.filter((c) => !OWN_EVENT_TYPES.includes(c.type) && c.type !== "Externes Event");
     const ownC = el("span", "own", mev.own.length ? "Unsere Events: " + mev.own.length : "Keine eigenen Events"); if (!mev.own.length) ownC.classList.add("none"); n.appendChild(ownC);
+    if (mev.guest.length) n.appendChild(el("span", "guest", "Von anderen: " + mev.guest.length));
     const perCal = {}; mev.ext.forEach((e) => { perCal[e.ref.calName] = (perCal[e.ref.calName] || 0) + 1; });
     Object.entries(perCal).forEach(([name, k]) => { const c = (T.extCals || []).find((z) => z.name === name); const sp = el("span", "ext", name + ": " + k); if (c) { sp.style.background = c.color + "1f"; sp.style.color = c.color; } n.appendChild(sp); });
-    n.appendChild(el("span", "tot", "Gesamt: " + (mev.own.length + mev.ext.length) + " Event" + (mev.own.length + mev.ext.length === 1 ? "" : "s")));
+    const tot = mev.own.length + mev.guest.length + mev.ext.length;
+    n.appendChild(el("span", "tot", "Gesamt: " + tot + " Event" + (tot === 1 ? "" : "s")));
     if (others.length) n.appendChild(el("span", null, others.length + " weitere" + (others.length > 1 ? " Termine" : "r Termin")));
     if (late.length) n.appendChild(el("span", "late", late.length + " überfällig"));
     if (open.length - late.length) n.appendChild(el("span", "todo", (open.length - late.length) + " zu tun"));
     if (tasks.length && !open.length) n.appendChild(el("span", "done", "✓ alles erledigt"));
     card.appendChild(n);
-    const evl = [...mev.own, ...mev.ext];
+    const evl = [...mev.own, ...mev.guest, ...mev.ext];
     if (evl.length) { const lst = el("div", "ym-ev");
-      evl.slice(0, 5).forEach((it) => { const r = el("div"); const d = el("i"); d.style.background = it.k === "ext" ? it.ref.color : "#C8102E"; const dd = pd(it.date);
-        r.append(d, el("span", "dt", String(dd.getDate()).padStart(2, "0") + "."), el("span", "tt", it.title)); r.title = (it.k === "ext" ? it.ref.calName + " · " : "Unser Event · ") + it.title + (it.ref.place ? " · " + it.ref.place : "");
+      evl.slice(0, 5).forEach((it) => { const r = el("div"); const d = el("i"); d.style.background = it.k === "ext" ? it.ref.color : it.guest ? TYPE_COL["Externes Event"] : "#C8102E"; const dd = pd(it.date);
+        r.append(d, el("span", "dt", String(dd.getDate()).padStart(2, "0") + "."), el("span", "tt", it.title)); r.title = (it.k === "ext" ? it.ref.calName + " · " : it.guest ? "Event von anderen · " : "Unser Event · ") + it.title + (it.ref.place ? " · " + it.ref.place : "");
         r.onclick = () => openItem(it); lst.appendChild(r); });
       if (evl.length > 5) { const mo = el("small", "muted", "+ " + (evl.length - 5) + " weitere"); mo.style.cursor = "pointer"; mo.onclick = () => { CM = new Date(Y, m, 1); CD = null; CVIEW = "monat"; renderCal(); }; lst.appendChild(mo); }
       card.appendChild(lst); }
@@ -2307,7 +2317,7 @@ $("cl-renew").addEventListener("click", async () => {
 });
 
 let CEDIT = null;
-const TYPE_COL = { Gebet: "#7A4FA0", Lehre: "#2F5D8A", Event: "#C8102E", Planung: "#B26B00", Deadline: "#B26B00", Treffen: "#161616", Schulung: "#0E7C86", Probe: "#1F7A4D", "Entfällt": "#9A968F" };
+const TYPE_COL = { Gebet: "#7A4FA0", Lehre: "#2F5D8A", Event: "#C8102E", "Externes Event": "#0E7C86", Planung: "#B26B00", Deadline: "#B26B00", Treffen: "#161616", Schulung: "#0E7C86", Probe: "#1F7A4D", "Entfällt": "#9A968F" };
 const typeColor = (t) => TYPE_COL[t] || "#161616";
 const REFL_TYPES = ["Gebet", "Lehre", "Event", "Schulung"];
 const needsRefl = (c) => REFL_TYPES.includes(c.type) && c.date < TODAY() && !c.reflexion;
@@ -2332,12 +2342,17 @@ $("c-vis").addEventListener("click", () => {
 });
 const syncAllDay = () => document.querySelectorAll(".c-time").forEach((x) => { x.hidden = $("c-allday").checked; });
 $("c-allday").addEventListener("change", syncAllDay);
+let CAL_PRESET = "";
+$("c-type").addEventListener("change", () => { $("c-hostbox").hidden = $("c-type").value !== "Externes Event"; });
+$("cl-ext").addEventListener("click", () => openExternalEvent(CD || TODAY()));
+function openExternalEvent(date) { CAL_PRESET = "Externes Event"; openCal(null, date); CAL_PRESET = ""; $("c-h").textContent = "Event von anderen eintragen"; $("c-title").placeholder = "z. B. Gospel Night, Jugendkonferenz …"; $("c-planbox").open = false; setTimeout(() => $("c-host").focus(), 50); }
 function openCal(c, date) {
   if (!c && RO()) return;
   CEDIT = c; $("cl-form").reset(); $("c-msg").textContent = "";
-  fillSelect($("c-type"), T.calTypes.map((x) => [x, x]), c ? c.type : "Treffen");
+  fillSelect($("c-type"), T.calTypes.map((x) => [x, x]), c ? c.type : (CAL_PRESET || "Treffen"));
+  $("c-host").value = c?.host || ""; $("c-link").value = c?.link || ""; $("c-hostbox").hidden = $("c-type").value !== "Externes Event";
   fillSelect($("c-who"), peopleOpts(), c ? c.who : "alle");
-  $("c-h").textContent = c ? "Termin bearbeiten" : "Neuer Termin";
+  $("c-h").textContent = c ? "Termin bearbeiten" : "Neuer Termin"; $("c-title").placeholder = "z. B. Leitungstreffen";
   $("c-meta").textContent = c ? "Eingetragen von " + c.createdBy : "";
   if (c) { $("c-title").value = c.title; $("c-date").value = c.date; $("c-end").value = c.endDate || ""; $("c-allday").checked = c.allDay; $("c-time").value = c.time || "19:00"; $("c-etime").value = c.endTime || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || ""; }
   else { $("c-date").value = date || TODAY(); $("c-time").value = "19:00"; }
@@ -2355,7 +2370,7 @@ function openCal(c, date) {
 }
 $("cl-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("c-msg"); m.className = "msg"; m.textContent = "";
-  const entry = { id: CEDIT?.id, title: $("c-title").value.trim(), type: $("c-type").value, who: $("c-who").value, date: $("c-date").value, endDate: $("c-end").value,
+  const entry = { id: CEDIT?.id, host: $("c-host").value.trim(), link: $("c-link").value.trim(), title: $("c-title").value.trim(), type: $("c-type").value, who: $("c-who").value, date: $("c-date").value, endDate: $("c-end").value,
     allDay: $("c-allday").checked, time: $("c-time").value, endTime: $("c-etime").value, place: $("c-place").value.trim(), note: $("c-note").value.trim(), remind: $("c-remind").value, project: CEDIT?.project || "",
     thema: $("c-thema").value.trim(), team: $("c-team").value.trim(), marketing: $("c-mkt").value.trim(), ziel: $("c-ziel").value.trim() };
   if (!entry.title || !entry.date) { m.className = "msg err"; m.textContent = "Bitte Titel und Datum ausfüllen."; return; }
