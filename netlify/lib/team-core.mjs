@@ -110,10 +110,10 @@ export const bootstrapAdmins = () => ("newnessoflife@clgi.org,emmanuel.quainoo@c
 export async function session(token) {
   const t = readToken(token);
   if (!t) return null;
-  if (t.u === "root") return { id: "root", name: "Admin", role: "admin", root: true };
+  if (t.u === "root") return { id: "root", name: "Admin", role: "admin", root: true, board: true };
   const u = (await loadUsers()).find((x) => x.id === t.u);
   if (!u || !u.active || (u.ver || 0) !== t.v) return null;
-  return { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange };
+  return { id: u.id, name: u.name, role: u.role, mustChange: !!u.mustChange, board: u.role === "admin" || !!u.board, email: u.email || "" };
 }
 
 /* ── Team-Konten ──────────────────────────────────────────────── */
@@ -149,7 +149,7 @@ export async function loadUsers() {
   return Array.isArray(list) ? list : [];
 }
 export async function saveUsers(list) { await (await store("team")).setJSON("users", list); }
-export const publicUser = (u) => ({ id: u.id, name: u.name, username: u.username, bereich: u.bereich || "", role: u.role, active: !!u.active, color: u.color || "", phone: u.phone || "" });
+export const publicUser = (u) => ({ id: u.id, name: u.name, username: u.username, bereich: u.bereich || "", role: u.role, active: !!u.active, color: u.color || "", phone: u.phone || "", board: u.role === "admin" || !!u.board });
 // Handynummer → internationales Format ohne + (für WhatsApp), z. B. 0151… → 49151…
 export const normPhone = (p) => { let d = String(p || "").replace(/[^\d+]/g, ""); if (d.startsWith("+")) d = d.slice(1); else if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "49" + d.slice(1); return /^\d{8,15}$/.test(d) ? d : ""; };
 

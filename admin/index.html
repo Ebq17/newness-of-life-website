@@ -542,6 +542,16 @@ header{border-bottom:3px solid var(--ember)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .nol-hide{display:none!important}
 /* ══ Ziele ══ */
+.gl-review{border-left:3px solid var(--ember)}
+.gl-review h2{margin:4px 0 6px}
+.gl-rv-list{display:grid;gap:10px;margin-top:6px}
+.gl-rv{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 12px;background:var(--paper);border-radius:12px}
+.gl-rv b{font:600 14px/1.3 var(--display)}
+.gl-rv small{color:var(--muted);font-size:12px;display:block}
+.gl-rv .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.goal-carry{font-size:12px;color:var(--muted)}
+.goal-carry a{color:var(--ink);cursor:pointer;text-decoration:underline}
+@media (max-width:760px){.gl-rv{grid-template-columns:auto 1fr}.gl-rv .acts{grid-column:1/-1;justify-content:flex-start}}
 .gl-top{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
 .gl-total{display:grid;justify-items:center;gap:6px;text-align:center}
 .gl-total small{color:var(--muted);font-size:12px;max-width:170px}
@@ -632,6 +642,67 @@ header{border-bottom:3px solid var(--ember)}
   .gl-grid{grid-template-columns:minmax(0,1fr)}
   .gl-check{grid-template-columns:1fr}
 }
+/* ══ Meetings ══ */
+#mt-home{display:grid;gap:20px}
+.mt-slot{font-size:13.5px;margin-top:-6px}
+.mt-slot a{color:var(--ink);cursor:pointer}
+.mt-when{font:600 20px/1.25 "Source Serif 4",Georgia,serif}
+.mt-agenda{display:grid;gap:6px;margin:0;padding:0;list-style:none;counter-reset:ag}
+.mt-agenda li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;font-size:14.5px}
+.mt-agenda li::before{counter-increment:ag;content:counter(ag);width:22px;height:22px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:600 11px/1 var(--display);color:var(--muted)}
+.mt-agenda small{color:var(--muted);font-size:12px}
+.mt-add{display:flex;gap:8px}
+.mt-add input{flex:1}
+.mt-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mt-list{display:grid}
+.mt-row{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit;width:100%}
+.mt-row:hover{background:var(--paper)}
+.mt-row .d{font:600 13px/1.25 var(--display)}
+.mt-row .d small{display:block;font-weight:400;color:var(--muted)}
+.mt-row .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-row b{font-weight:600;font-size:14.5px}
+.mtv{display:grid;gap:18px}
+.mtv-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.mtv-save{font-size:12.5px;color:var(--muted)}
+.mtv-save.ok{color:var(--ok)}
+.mtv-meta{display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:12px}
+.mtv-sec{display:grid;gap:12px}
+.mtv-sec h2{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.mtv-sec h2 small{font:400 12px/1 var(--text);color:var(--muted)}
+.ag-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:#fff}
+.ag-item.done{background:#F6FBF8;border-color:#CFE7D9}
+.ag-h{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.ag-h input[type=text]{border:0;padding:4px 0;font:600 15px/1.3 var(--display);background:transparent}
+.ag-h input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok);margin:0}
+.ag-by{font-size:11.5px;color:var(--muted)}
+.ag-item textarea{min-height:44px;font-size:14.5px;border-color:transparent;background:var(--paper);border-radius:8px}
+.ag-item textarea:focus{background:#fff;border-color:var(--line)}
+.quick{display:grid;gap:6px}
+.quick-row{display:flex;gap:8px;align-items:center}
+.quick-row input[type=text]{flex:1}
+.quick-row select,.quick-row input[type=date]{width:auto;max-width:170px}
+.quick-row .x{flex:none}
+.quick-row .tk{font-size:11px;color:var(--ok);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:500 12.5px/1 var(--display);cursor:pointer;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.mtv-notes{min-height:140px}
+.share{display:grid;gap:10px;background:var(--paper);border-radius:12px;padding:14px}
+.share code{word-break:break-all;font-size:12.5px;background:#fff;padding:8px 10px;border-radius:8px}
+@media (max-width:760px){
+  .mtv-meta{grid-template-columns:1fr 1fr}
+  .ag-by{display:none}
+  .mtv-sec h2 small{flex-basis:100%}
+  .mtv-meta>*:first-child,.mtv-meta>*:nth-child(4){grid-column:1/-1}
+  .mt-row{grid-template-columns:76px 1fr}
+  .mt-row .pill{display:none}
+  .quick-row{flex-wrap:wrap}
+  .quick-row input[type=text]{flex-basis:100%}
+}
+@media print{
+  header,.mnav,.noprint,#mt-home,.card-head,.mt-slot{display:none!important}
+  .ag-item textarea,.mtv input{border:0!important;background:none!important}
+}
 </style>
 </head>
 <body>
@@ -697,6 +768,7 @@ header{border-bottom:3px solid var(--ember)}
     <nav class="tabs" role="tablist" aria-label="Bereiche">
       <button role="tab" data-tab="overview" aria-selected="true">Übersicht</button>
       <button role="tab" data-tab="goals" aria-selected="false">Ziele</button>
+      <button role="tab" data-tab="meet" aria-selected="false" hidden>Meetings</button>
       <button role="tab" data-tab="tasks" aria-selected="false">Aufgaben</button>
       <button role="tab" data-tab="cal" aria-selected="false">Kalender</button>
       <button role="tab" data-tab="plan" aria-selected="false">Planung</button>
@@ -718,6 +790,7 @@ header{border-bottom:3px solid var(--ember)}
   <div class="notice" id="ov-pwnote" hidden>Du meldest dich noch mit deinem Startpasswort an. Bitte vergib unter <a href="#" id="ov-pwlink">Team → Mein Passwort</a> ein eigenes.</div>
   <div class="notice push-note" id="ov-reset" hidden></div>
   <div class="notice push-note" id="ov-push" hidden><span>🔔 Erinnerungen direkt aufs Handy bekommen, auch wenn die Seite geschlossen ist.</span> <button class="btn sm" type="button" id="ov-push-btn">Aktivieren</button> <button class="x" type="button" id="ov-push-x">Später</button></div>
+  <div class="notice" id="ov-goalyear" hidden></div>
   <div class="kpis" id="ov-kpis"></div>
   <div class="grid2">
     <div class="card"><div class="card-head"><div><p class="eyebrow">Was ansteht</p><h2 id="ov-tasks-h">Meine Aufgaben</h2></div><button class="btn ghost sm" type="button" data-go="tasks">Alle Aufgaben</button></div><div class="list" id="ov-tasks"></div></div>
@@ -742,6 +815,7 @@ header{border-bottom:3px solid var(--ember)}
     <div><p class="eyebrow">Was wir erreichen wollen – und wie weit wir sind</p><h1>Ziele</h1></div>
     <button class="btn rw" id="gl-new" type="button">+ Neues Ziel</button>
   </div>
+  <div class="card gl-review" id="gl-review" hidden></div>
   <details class="card howto" id="gl-howto">
     <summary><div><p class="eyebrow">Kurz erklärt</p><h2>Was ist ein gutes Ziel?</h2></div></summary>
     <div style="display:grid;gap:18px">
@@ -777,9 +851,30 @@ header{border-bottom:3px solid var(--ember)}
   </div>
   <div class="gl-tools noprint">
     <div class="seg" role="group" aria-label="Filter" id="gl-seg"><button type="button" data-g="aktiv" aria-pressed="true">Aktiv</button><button type="button" data-g="erreicht" aria-pressed="false">Erreicht</button><button type="button" data-g="alle" aria-pressed="false">Alle</button></div>
+    <select id="gl-year" aria-label="Jahr"></select>
     <select id="gl-area"></select>
   </div>
   <div class="gl-grid" id="gl-grid"></div>
+</div>
+
+<!-- Meetings -->
+<div class="page" id="tab-meet" hidden>
+  <div class="card-head">
+    <div><p class="eyebrow">Board · Tagesordnung &amp; Protokolle</p><h1>Meetings</h1></div>
+    <button class="btn rw" id="mt-new" type="button">+ Nächstes Meeting</button>
+  </div>
+  <p class="muted mt-slot" id="mt-slot"></p>
+  <div id="mt-home">
+    <div class="grid2">
+      <div class="card" id="mt-next"></div>
+      <div class="card" id="mt-last"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><p class="eyebrow">Alle Meetings</p><h2>Archiv</h2></div><input id="mt-search" type="text" placeholder="Suchen, z. B. Fundraising …" style="max-width:280px"></div>
+      <div class="mt-list" id="mt-list"></div>
+    </div>
+  </div>
+  <div id="mt-view" hidden></div>
 </div>
 
 <!-- Aufgaben -->
@@ -943,6 +1038,7 @@ header{border-bottom:3px solid var(--ember)}
         <label class="f" for="iv-email">E-Mail<input id="iv-email" type="email" maxlength="200" placeholder="name@gmail.com"></label>
         <label class="f" for="iv-role">Rechte<select id="iv-role"><option value="team">Bearbeiten</option><option value="lesen">Nur ansehen</option><option value="admin">Admin</option></select></label>
         <label class="f" for="iv-bereich">Bereich <small>(optional)</small><input id="iv-bereich" type="text" maxlength="300" placeholder="z. B. Musik"></label>
+        <label class="check"><input type="checkbox" id="iv-board"> Board-Mitglied (sieht Meetings &amp; Protokolle)</label>
         <div class="row"><button class="btn" type="submit" id="iv-send">Einladung schicken</button><p class="msg" id="iv-msg"></p></div>
       </form>
       <div style="display:grid;gap:10px;padding:16px;border:1px solid var(--line)">
@@ -1199,6 +1295,7 @@ header{border-bottom:3px solid var(--ember)}
     <label class="f s4" for="u-email">E-Mail <small>(zum Anmelden, optional)</small><input id="u-email" type="email" maxlength="200" autocapitalize="none" spellcheck="false"></label>
     <label class="f s4" for="u-phone">Handynummer <small>(für WhatsApp, optional)</small><input id="u-phone" type="text" inputmode="tel" maxlength="30" placeholder="z. B. 0151 12345678"></label>
     <label class="f s4" for="u-pw"><span id="u-pwlabel">Startpasswort *</span><span class="pwbox"><input id="u-pw" type="text" autocomplete="off" spellcheck="false"><button class="btn ghost sm" type="button" id="u-gen">Erzeugen</button></span><small>Gib es der Person persönlich weiter. Sie ändert es nach dem ersten Anmelden.</small></label>
+    <label class="check s4"><input type="checkbox" id="u-board"> Board-Mitglied <small class="muted">(sieht Meetings &amp; Protokolle – Admins immer)</small></label>
     <label class="check s4"><input type="checkbox" id="u-active" checked> Konto aktiv</label>
   </div>
   <div class="row"><button class="btn" type="submit">Speichern</button><button class="btn red sm" type="button" id="u-del" hidden>Konto löschen</button><p class="msg" id="u-msg"></p></div>
@@ -1253,6 +1350,7 @@ header{border-bottom:3px solid var(--ember)}
     <label class="f s4" for="g-why">Warum ist das wichtig? <small>(optional)</small><textarea id="g-why" maxlength="1500" placeholder="Was ändert sich, wenn wir das erreichen? Für wen?"></textarea></label>
     <label class="f" for="g-area">Bereich<select id="g-area"></select></label>
     <label class="f" for="g-owner">Verantwortlich<select id="g-owner"></select></label>
+    <label class="f" for="g-year">Ziel für das Jahr<select id="g-year"></select></label>
     <label class="f" for="g-start">Start<input id="g-start" type="date"></label>
     <label class="f" for="g-due">Erreicht bis<input id="g-due" type="date"></label>
     <fieldset class="s4" style="border:0;margin:0;padding:0;display:grid;gap:8px">
@@ -1274,10 +1372,23 @@ header{border-bottom:3px solid var(--ember)}
       <button class="btn ghost sm" type="button" id="g-addstep" style="justify-self:start">+ Schritt</button>
     </div>
     <p class="s4 muted" id="g-einsch" hidden style="font-size:13.5px">Jeder im Team kann bei diesem Ziel angeben, wie weit wir seiner Meinung nach sind (0–100 %). Der Kreis zeigt den Durchschnitt aller Einschätzungen.</p>
-    <label class="f" for="g-status" id="g-statuswrap" hidden>Status<select id="g-status"><option value="aktiv">Aktiv</option><option value="erreicht">Erreicht</option><option value="pausiert">Pausiert</option><option value="archiviert">Archiviert</option></select></label>
+    <label class="f" for="g-status" id="g-statuswrap" hidden>Status<select id="g-status"><option value="aktiv">Aktiv</option><option value="erreicht">Erreicht</option><option value="pausiert">Pausiert</option><option value="archiviert">Archiviert</option><option value="uebernommen">Ins nächste Jahr übernommen</option></select></label>
     <div class="s4"><p class="eyebrow" style="margin-bottom:8px">Ist das Ziel SMART?</p><div class="gl-check" id="g-check"></div></div>
   </div>
   <div class="row"><button class="btn" type="submit" id="g-save">Ziel anlegen</button><button class="btn red sm" type="button" id="g-del" hidden>Löschen</button><p class="msg" id="g-msg"></p></div>
+</form></dialog>
+
+<!-- Dialog: Meeting-Rhythmus -->
+<dialog id="ms-dlg" class="small"><form class="dlg" id="ms-form" method="dialog" novalidate>
+  <div class="dlg-h"><h2>Regulärer Meeting-Termin</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <p class="muted">Wird beim Anlegen eines neuen Meetings vorgeschlagen. Einzelne Termine kannst du trotzdem jederzeit verschieben.</p>
+  <div class="fgrid">
+    <label class="f" for="ms-wd">Wochentag<select id="ms-wd"><option value="1">Montag</option><option value="2">Dienstag</option><option value="3">Mittwoch</option><option value="4">Donnerstag</option><option value="5">Freitag</option><option value="6">Samstag</option><option value="0">Sonntag</option></select></label>
+    <label class="f" for="ms-time">Uhrzeit<input id="ms-time" type="time"></label>
+    <label class="f s4" for="ms-title">Name<input id="ms-title" type="text" maxlength="80" placeholder="Board-Meeting"></label>
+    <label class="f s4" for="ms-place">Ort / Link <small>(optional)</small><input id="ms-place" type="text" maxlength="160" placeholder="z. B. Gemeinderaum oder Zoom-Link"></label>
+  </div>
+  <div class="row"><button class="btn" type="submit">Speichern</button></div>
 </form></dialog>
 
 <div id="tafel" hidden>
@@ -1800,9 +1911,10 @@ async function loadTeam() {
     const [tm, tk, cl, pj, ct, gl] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects"), api("content"), api("goals").catch(() => ({ goals: [] }))]);
     T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects, content: ct, goals: gl.goals || [] };
     ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
+    await loadMeetings();
   } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
 }
-function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); renderGoals(); renderOvGoals(); }
+function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); renderGoals(); renderOvGoals(); renderMeetings(); }
 document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ── Aufgaben ── */
@@ -2199,7 +2311,7 @@ function renderTeam() {
   }
   T.users.forEach((u) => {
     const c = el("div", "person"); c.style.borderTopColor = colorOf(u);
-    const h = el("div", "h"); const n = el("div"); n.append(el("b", null, u.name), el("span", "pill " + (u.role === "admin" ? "red" : u.role === "lesen" ? "grey" : "ok"), ROLE_LABEL[u.role] || u.role)); h.append(avatar(u, true), n); c.appendChild(h);
+    const h = el("div", "h"); const n = el("div"); n.append(el("b", null, u.name), el("span", "pill " + (u.role === "admin" ? "red" : u.role === "lesen" ? "grey" : "ok"), ROLE_LABEL[u.role] || u.role)); if (u.board) n.append(" ", el("span", "pill grey", "Board")); h.append(avatar(u, true), n); c.appendChild(h);
     c.appendChild(el("p", null, u.bereich || "Zuständigkeit noch nicht eingetragen."));
     const mine = T.tasks.filter((t) => t.assignee === u.id);
     const st = el("div", "stat"); st.append(el("span", null, mine.filter((t) => t.status !== "erledigt").length + " offene Aufgaben"), el("span", null, mine.filter((t) => t.status === "erledigt").length + " erledigt"));
@@ -2217,9 +2329,10 @@ function renderTeam() {
       const n = el("td"); n.appendChild(el("b", null, u.name)); if (u.note) { n.appendChild(el("br")); n.appendChild(el("span", "muted", u.note)); }
       const lg = el("td"); lg.append(el("span", null, u.email || u.username)); if (u.phone) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", "+" + u.phone)); }
       const rl = el("td"); const sel = el("select"); sel.style.width = "auto"; [["team", "Bearbeiten"], ["lesen", "Nur ansehen"], ["admin", "Admin"]].forEach(([v, x]) => { const o = el("option", null, x); o.value = v; sel.appendChild(o); }); rl.appendChild(sel);
+      const bl = el("label", "check"); bl.style.marginTop = "8px"; const bcb = el("input"); bcb.type = "checkbox"; bl.append(bcb, el("span", null, "Board")); rl.appendChild(bl);
       const st = el("td"); st.appendChild(el("span", "pill red", "Wartet auf Bestätigung")); st.appendChild(el("br")); st.appendChild(el("span", "muted", fmtTs(u.createdAt)));
       const a = el("td"); a.style.textAlign = "right"; a.style.whiteSpace = "nowrap";
-      const ok = el("button", "btn sm", "Bestätigen"); ok.type = "button"; ok.onclick = () => approveUser(u, sel.value);
+      const ok = el("button", "btn sm", "Bestätigen"); ok.type = "button"; ok.onclick = () => approveUser(u, sel.value, bcb.checked);
       const no = el("button", "btn red sm", "Ablehnen"); no.type = "button"; no.onclick = () => rejectUser(u);
       a.append(ok, document.createTextNode(" "), no); tr.append(n, lg, rl, st, a); t.appendChild(tr); return;
     }
@@ -2233,7 +2346,7 @@ function renderTeam() {
       a.append(iv, " "); }
     const b = el("button", "btn ghost sm", "Bearbeiten"); b.type = "button"; b.onclick = () => openUser(u); a.appendChild(b);
     const lg = el("td"); lg.appendChild(el("span", "code", u.username)); if (u.email) { lg.appendChild(el("br")); lg.appendChild(el("span", "muted", u.email)); }
-    tr.append(n, lg, el("td", null, ROLE_LABEL[u.role] || u.role), st, a); t.appendChild(tr);
+    const rtd = el("td", null, ROLE_LABEL[u.role] || u.role); if (u.board) { rtd.appendChild(document.createTextNode(" ")); rtd.appendChild(el("span", "pill grey", "Board")); } tr.append(n, lg, rtd, st, a); t.appendChild(tr);
   });
 }
 let UEDIT = null;
@@ -2242,7 +2355,7 @@ function openUser(u) {
   fillSelect($("u-color"), [["", "Automatisch"], ...PALETTE], u ? u.color : "");
   $("u-h").textContent = u ? u.name + " bearbeiten" : "Person hinzufügen";
   $("u-pwlabel").textContent = u ? "Neues Passwort (leer lassen = bleibt gleich)" : "Startpasswort *";
-  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; $("u-phone").value = u.phone || ""; $("u-email").value = u.email || ""; }
+  if (u) { $("u-name").value = u.name; $("u-user").value = u.username; $("u-bereich").value = u.bereich; $("u-role").value = u.role; $("u-active").checked = u.active; $("u-board").checked = !!u.board; $("u-phone").value = u.phone || ""; $("u-email").value = u.email || ""; }
   $("u-del").hidden = !u; $("us-dlg").showModal();
 }
 $("us-new").addEventListener("click", () => openUser(null));
@@ -2258,7 +2371,7 @@ $("u-gen").addEventListener("click", () => {
 $("us-form").addEventListener("submit", async (e) => {
   e.preventDefault(); const m = $("u-msg"); m.className = "msg"; m.textContent = "";
   const user = { id: UEDIT?.id, name: $("u-name").value.trim(), username: $("u-user").value.trim().toLowerCase(), bereich: $("u-bereich").value.trim(),
-    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked, phone: $("u-phone").value.trim(), email: $("u-email").value.trim() };
+    role: $("u-role").value, color: $("u-color").value, password: $("u-pw").value, active: $("u-active").checked, board: $("u-board").checked, phone: $("u-phone").value.trim(), email: $("u-email").value.trim() };
   try { await api("saveUser", { user }); const pw = user.password; $("us-dlg").close(); await loadTeam(); renderTeamAll();
     toast(pw ? `Gespeichert – Benutzername „${user.username}“, Passwort jetzt weitergeben` : "Gespeichert"); }
   catch (err) { m.className = "msg err"; m.textContent = { name: "Bitte Name und Benutzername (nur Kleinbuchstaben, Zahlen, . _ -) eintragen.", vergeben: "Dieser Benutzername ist schon vergeben.", passwort_kurz: "Das Passwort braucht mindestens 8 Zeichen.", email: "Die E-Mail-Adresse sieht nicht richtig aus.", email_vergeben: "Diese E-Mail gehört schon zu einem anderen Konto." }[err.message] || "Speichern fehlgeschlagen."; }
@@ -2371,7 +2484,7 @@ $("rs-form").addEventListener("submit", async (e) => {
 
 /* ══ Handy: Navigation unten, Aufgaben-Spalten, Kalender-Liste ══ */
 const MOB = matchMedia("(max-width:760px)");
-const MORE_TABS = { plan: "Planung", docs: "Dokumente", team: "Vision & Team" };
+const MORE_TABS = { meet: "Meetings", plan: "Planung", docs: "Dokumente", team: "Vision & Team" };
 function syncMnav(name) {
   const key = MORE_TABS[name] ? "more" : name;
   document.querySelectorAll("#mnav button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.t === key)));
@@ -2381,6 +2494,7 @@ document.querySelectorAll("#mnav button").forEach((b) => b.addEventListener("cli
   const box = $("more-list"); box.textContent = "";
   Object.entries(MORE_TABS).forEach(([k, label]) => {
     if (RO() && (k === "prayer" || k === "regs")) return;
+    if (k === "meet" && !isBoard()) return;
     const x = el("button", null, label); x.type = "button"; x.appendChild(el("span", null, "›")); x.onclick = () => { $("more-dlg").close(); goTab(k); }; box.appendChild(x);
   });
   if (!RO()) { const ws = el("button", null, "Website bearbeiten"); ws.type = "button"; ws.appendChild(el("span", null, "↗")); ws.onclick = () => { location.href = "/admin/website/"; }; box.appendChild(ws); }
@@ -2473,10 +2587,10 @@ $("rg-form").addEventListener("submit", async (e) => {
   catch (err) { m.textContent = { email_vergeben: "Mit dieser E-Mail gibt es schon ein Konto. Nutze „Passwort vergessen?“, falls du dein Passwort nicht mehr weißt.", zu_viele: "Gerade warten zu viele Registrierungen. Bitte später erneut versuchen.", angaben: "Bitte Name und E-Mail prüfen.", passwort_kurz: "Mindestens 8 Zeichen." }[err.message] || "Registrierung hat nicht geklappt. Bitte später erneut versuchen."; }
   finally { $("rg-btn").disabled = false; }
 });
-async function approveUser(u, role) {
+async function approveUser(u, role, board) {
   if (!confirm(`${u.name} (${u.email}) freischalten mit dem Recht „${ROLE_LABEL[role]}“?`)) return;
   try {
-    await api("approveUser", { id: u.id, role }); await loadTeam(); renderTeamAll();
+    await api("approveUser", { id: u.id, role, board: !!board }); await loadTeam(); renderTeamAll();
     const url = location.origin + "/admin/";
     $("rl-eb").textContent = "Konto freigeschaltet"; $("rl-h").textContent = u.name + " ist freigeschaltet ✓";
     $("rl-txt").textContent = "Gib " + u.name.split(" ")[0] + " kurz Bescheid, dass es losgehen kann. Angemeldet wird mit der E-Mail " + u.email + " und dem eigenen Passwort.";
@@ -2547,6 +2661,8 @@ $("ph-form").addEventListener("submit", async (e) => {
 /* ── Direktlinks (#task=…, #cal=…, #proj=…) z. B. aus Benachrichtigungen oder WhatsApp ── */
 function handleHash(h = location.hash) {
   if (/^#ziele/.test(String(h))) { history.replaceState(null, "", location.pathname); goTab("goals"); return; }
+  const mm = String(h).match(/^#meeting=([\w-]+)/);
+  if (mm) { history.replaceState(null, "", location.pathname); if (!isBoard()) { toast("Meetings sind nur für Board-Mitglieder sichtbar."); return; } openMeeting(mm[1]); return; }
   const m = String(h).match(/^#(task|cal|proj|reset-user|approve-user)=([\w-]+)/); if (!m) return;
   history.replaceState(null, "", location.pathname);
   if (m[1] === "task") { const t = T.tasks.find((x) => x.id === m[2]); goTab("tasks"); if (t) openTask(t); else toast("Aufgabe nicht gefunden"); }
@@ -2847,7 +2963,8 @@ function mmZoom(f, cx, cy) { const k = Math.max(0.25, Math.min(2.5, MM.k * f)); 
 })();
 
 /* ══ Ziele ══ */
-const GL = { filter: "aktiv", area: "" };
+const GL = { filter: "aktiv", area: "", year: String(new Date().getFullYear()) };
+const gYear = (g) => g.year || Number((g.due || g.start || g.createdAt || "").slice(0, 4)) || new Date().getFullYear();
 let GEDIT = null;
 const GCOL = { ok: "#1E7A46", warn: "#D69200", late: "#B42318", done: "#B98A3C", run: "#2350B8", off: "#9AA4B5" };
 const fmtNum = (n) => Number(n || 0).toLocaleString("de-DE", { maximumFractionDigits: 2 });
@@ -2867,6 +2984,7 @@ function goalExpected(g) {
 function goalState(g) {
   const p = goalPct(g);
   if (g.status === "erreicht" || (p != null && p >= 100)) return ["done", "Erreicht"];
+  if (g.status === "uebernommen") return ["off", "Übernommen → " + (gYear(g) + 1)];
   if (g.status === "pausiert") return ["off", "Pausiert"];
   if (g.status === "archiviert") return ["off", "Archiviert"];
   if (g.due && g.due < TODAY()) return ["late", "Überfällig"];
@@ -2891,19 +3009,23 @@ function ring(pct, color, size = 120, label = "erreicht", sm = false) {
 function goalList() {
   return (T.goals || []).filter((g) => {
     const st = goalState(g)[0];
-    if (GL.filter === "aktiv" && (st === "done" || g.status === "archiviert")) return false;
+    if (GL.year !== "alle" && String(gYear(g)) !== GL.year) return false;
+    if (GL.filter === "aktiv" && (st === "done" || g.status === "archiviert" || g.status === "uebernommen")) return false;
     if (GL.filter === "erreicht" && st !== "done") return false;
     if (GL.area && g.area !== GL.area) return false;
     return true;
   }).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.title.localeCompare(b.title));
 }
 function renderGoals() {
-  const all = (T.goals || []).filter((g) => g.status !== "archiviert");
+  const years = [...new Set([new Date().getFullYear(), new Date().getFullYear() + 1, ...(T.goals || []).map(gYear)])].sort();
+  fillSelect($("gl-year"), [["alle", "Alle Jahre"], ...years.map((y) => [String(y), "Ziele " + y])], GL.year);
+  renderGoalReview();
+  const all = (T.goals || []).filter((g) => g.status !== "archiviert" && g.status !== "uebernommen" && (GL.year === "alle" || String(gYear(g)) === GL.year));
   const active = all.filter((g) => goalState(g)[0] !== "done" && g.status !== "pausiert");
   const vals = active.map(goalPct).filter((p) => p != null);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   const tot = $("gl-total"); tot.textContent = ""; tot.appendChild(ring(avg, GCOL.done, 150, "im Schnitt"));
-  $("gl-total-sub").textContent = active.length ? "Durchschnitt aller " + active.length + " aktiven Ziele" : "Noch keine aktiven Ziele";
+  $("gl-total-sub").textContent = (active.length ? "Durchschnitt aller " + active.length + " aktiven Ziele" : "Noch keine aktiven Ziele") + (GL.year !== "alle" ? " für " + GL.year : "");
   const cnt = (k) => all.filter((g) => goalState(g)[0] === k).length;
   kpis("gl-kpis", [["Aktive Ziele", active.length, (T.goals || []).length + " insgesamt"], ["Auf Kurs", cnt("ok"), "im Zeitplan"],
     ["Aufmerksamkeit", cnt("warn") + cnt("late"), cnt("late") ? cnt("late") + " überfällig" : "hinter dem Zeitplan", cnt("warn") + cnt("late") > 0], ["Erreicht", cnt("done"), "geschafft 🎉"]]);
@@ -2925,12 +3047,15 @@ function goalCard(g) {
   const p = goalPct(g), [st, stLabel] = goalState(g), col = GCOL[st];
   const c = el("article", "goal"); c.id = "goal-" + g.id;
   const h = el("div", "goal-h"); h.appendChild(ring(p, col, 112, g.kind === "einschaetzung" ? "geschätzt" : "erreicht"));
-  const hd = el("div"); hd.appendChild(el("p", "eyebrow", g.area || "Ziel")); hd.appendChild(el("h3", null, g.title));
+  const hd = el("div"); hd.appendChild(el("p", "eyebrow", "Ziel " + gYear(g) + (g.area ? " · " + g.area : ""))); hd.appendChild(el("h3", null, g.title));
   const meta = el("div", "goal-meta"); meta.appendChild(el("span", "pill " + st, stLabel));
   if (g.due) meta.appendChild(el("span", null, "bis " + pd(g.due).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })));
   meta.appendChild(whoTag(g.owner || "alle"));
   hd.appendChild(meta); h.appendChild(hd); c.appendChild(h);
   if (g.why) c.appendChild(el("p", "goal-why", g.why));
+  const jump = (id, y) => { const a = el("a", null, y); a.onclick = () => { GL.year = "alle"; GL.filter = "alle"; renderGoals(); setTimeout(() => $("goal-" + id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); }; return a; };
+  if (g.carriedFrom || g.carriedTo) { const cr = el("p", "goal-carry"); const o = (T.goals || []).find((x) => x.id === (g.carriedTo || g.carriedFrom));
+    cr.append(g.carriedTo ? "Weitergeführt in " : "Übernommen aus "); cr.appendChild(o ? jump(o.id, "Ziele " + gYear(o)) : document.createTextNode(String(gYear(g) + (g.carriedTo ? 1 : -1)))); c.appendChild(cr); }
   const m = el("div", "goal-measure"); const canEdit = !RO();
   const ex = goalExpected(g);
   const bar = (pct) => { const b = el("div", "goal-bar"); const i = el("i"); i.style.width = Math.max(0, Math.min(100, pct || 0)) + "%"; i.style.background = col; b.appendChild(i);
@@ -2987,6 +3112,41 @@ function goalCard(g) {
 function updGoal(g) { T.goals = (T.goals || []).filter((x) => x.id !== g.id).concat(g); renderGoals(); renderOvGoals(); }
 document.querySelectorAll("#gl-seg button").forEach((b) => b.addEventListener("click", () => { GL.filter = b.dataset.g; renderGoals(); }));
 $("gl-area").addEventListener("change", () => { GL.area = $("gl-area").value; renderGoals(); });
+$("gl-year").addEventListener("change", () => { GL.year = $("gl-year").value; renderGoals(); });
+
+/* Jahresabschluss: ab Oktober nach offenen Zielen fragen */
+function reviewGoals() {
+  const now = new Date(), y = now.getFullYear(), from = now.getMonth() >= 9; // ab 1. Oktober
+  return (T.goals || []).filter((g) => ["aktiv", "pausiert"].includes(g.status || "aktiv") && goalState(g)[0] !== "done" && !g.carriedTo
+    && (gYear(g) < y || (gYear(g) === y && from)));
+}
+function renderGoalReview() {
+  const box = $("gl-review"), list = reviewGoals(), canEdit = !RO();
+  box.hidden = !list.length || !canEdit; box.textContent = "";
+  const ov = $("ov-goalyear");
+  if (ov) { ov.hidden = !list.length || !canEdit; ov.textContent = ""; if (list.length) { ov.append("🎯 " + list.length + (list.length > 1 ? " Ziele sind" : " Ziel ist") + " zum Jahresende noch offen. Ins nächste Jahr übernehmen? "); const a = el("a", null, "Jetzt durchgehen"); a.href = "#"; a.onclick = (e) => { e.preventDefault(); goTab("goals"); }; ov.appendChild(a); } }
+  if (box.hidden) return;
+  const y = Math.max(...list.map(gYear)), next = y + 1;
+  box.append(el("p", "eyebrow", "Jahresabschluss " + y), el("h2", null, list.length + (list.length > 1 ? " Ziele sind" : " Ziel ist") + " noch offen – ins Jahr " + next + " übernehmen?"),
+    el("p", "muted", "Nicht jedes Ziel klappt in einem Jahr. Übernommene Ziele starten " + next + " mit dem bisherigen Stand weiter. Bereits geschaffte Ziele als „Erreicht“ markieren, alles andere abschließen."));
+  const wrap = el("div", "gl-rv-list");
+  list.sort((a, b) => goalPct(b) - goalPct(a)).forEach((g) => {
+    const r = el("div", "gl-rv"); const [st] = goalState(g);
+    const t = el("div"); t.append(el("b", null, g.title), el("small", null, "Ziel " + gYear(g) + (g.area ? " · " + g.area : "")));
+    const acts = el("div", "acts");
+    const mk = (label, cls, fn) => { const b = el("button", "btn " + cls + " sm", label); b.type = "button"; b.onclick = async () => { b.disabled = true; try { await fn(); } catch { toast("Konnte nicht speichern."); b.disabled = false; } }; return b; };
+    acts.append(
+      mk("→ In " + (gYear(g) + 1) + " übernehmen", "", async () => { const d = await api("carryGoal", { id: g.id }); T.goals = T.goals.filter((x) => x.id !== g.id).concat(d.goal, d.next); renderGoals(); renderOvGoals(); toast("„" + g.title + "“ läuft " + d.next.year + " weiter"); }),
+      mk("Erreicht ✓", "ghost", async () => { const d = await api("saveGoal", { goal: { ...g, status: "erreicht" } }); updGoal(d.goal); toast("Als erreicht markiert 🎉"); }),
+      mk("Abschließen", "ghost", async () => { const d = await api("saveGoal", { goal: { ...g, status: "archiviert" } }); updGoal(d.goal); toast("Ziel abgeschlossen"); }));
+    r.append(ring(goalPct(g), GCOL[st], 56, "", true), t, acts); wrap.appendChild(r);
+  });
+  box.appendChild(wrap);
+  if (list.length > 1) { const all = el("button", "btn ghost sm", "Alle " + list.length + " übernehmen"); all.type = "button"; all.style.justifySelf = "start";
+    all.onclick = async () => { if (!confirm("Alle " + list.length + " offenen Ziele ins nächste Jahr übernehmen?")) return; all.disabled = true;
+      for (const g of list) { try { const d = await api("carryGoal", { id: g.id }); T.goals = T.goals.filter((x) => x.id !== g.id).concat(d.goal, d.next); } catch {} }
+      renderGoals(); renderOvGoals(); toast("Ziele übernommen"); }; box.appendChild(all); }
+}
 $("gl-new").addEventListener("click", () => openGoal());
 
 /* Dialog */
@@ -3008,6 +3168,7 @@ document.querySelectorAll('input[name="g-kind"]').forEach((r) => r.addEventListe
 $("g-addstep").addEventListener("click", () => { const n = stepRow(); $("g-steps").appendChild(n); n.querySelector("input").focus(); });
 ["g-title", "g-why", "g-due", "g-owner", "g-sv", "g-tv"].forEach((id) => $(id).addEventListener("input", goalCheck));
 $("g-owner").addEventListener("change", goalCheck);
+$("g-year").addEventListener("change", () => { const y = $("g-year").value; if (!GEDIT) { $("g-start").value = y > new Date().getFullYear() ? y + "-01-01" : TODAY(); $("g-due").value = y + "-12-31"; goalCheck(); } });
 function goalCheck() {
   const k = gKind(), title = $("g-title").value.trim();
   const measurable = k === "zahl" ? Number.isFinite(parseNum($("g-tv").value)) && $("g-tv").value.trim() !== "" : k === "schritte" ? [...$("g-steps").querySelectorAll("input")].filter((i) => i.value.trim()).length >= 2 : true;
@@ -3029,7 +3190,9 @@ function openGoal(g) {
   const areas = [...new Set([...(T.areas || []), g?.area].filter(Boolean))];
   fillSelect($("g-area"), [["", "– kein Bereich –"], ...areas.map((a) => [a, a])], g?.area || "");
   fillSelect($("g-owner"), peopleOpts(), g ? g.owner : (ME?.root ? "alle" : ME?.id));
-  $("g-start").value = g?.start || TODAY(); $("g-due").value = g?.due || "";
+  const cy = new Date().getFullYear(), gy = g ? gYear(g) : (GL.year !== "alle" ? Number(GL.year) : cy);
+  fillSelect($("g-year"), [...new Set([cy - 1, cy, cy + 1, cy + 2, gy])].sort().map((y) => [String(y), String(y)]), String(gy));
+  $("g-start").value = g?.start || (gy > cy ? gy + "-01-01" : TODAY()); $("g-due").value = g?.due || (g ? "" : gy + "-12-31");
   document.querySelectorAll('input[name="g-kind"]').forEach((r) => { r.checked = r.value === (g?.kind || "zahl"); });
   $("g-sv").value = g && g.kind === "zahl" ? fmtIn(g.startValue) : ""; $("g-tv").value = g && g.kind === "zahl" ? fmtIn(g.target) : ""; $("g-unit").value = g?.unit || "";
   $("g-cur").value = g && g.kind === "zahl" ? fmtIn(g.current) : ""; $("g-curwrap").hidden = !(g && g.kind === "zahl");
@@ -3043,7 +3206,7 @@ $("gl-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const k = gKind(), msg = $("g-msg");
   const goal = { id: GEDIT?.id, title: $("g-title").value.trim(), why: $("g-why").value.trim(), area: $("g-area").value, owner: $("g-owner").value,
-    start: $("g-start").value, due: $("g-due").value, kind: k, unit: $("g-unit").value.trim(), status: GEDIT ? $("g-status").value : "aktiv" };
+    start: $("g-start").value, due: $("g-due").value, year: Number($("g-year").value), kind: k, unit: $("g-unit").value.trim(), status: GEDIT ? $("g-status").value : "aktiv" };
   if (!goal.title) { msg.textContent = "Bitte gib dem Ziel einen Namen."; $("g-title").focus(); return; }
   if (k === "zahl") {
     const sv = $("g-sv").value.trim() === "" ? 0 : parseNum($("g-sv").value), tv = parseNum($("g-tv").value);
@@ -3070,16 +3233,264 @@ $("g-del").addEventListener("click", async () => {
 /* Übersicht: Ziele auf einen Blick */
 function renderOvGoals() {
   const box = $("ov-goals"); if (!box) return; box.textContent = "";
-  const act = (T.goals || []).filter((g) => g.status !== "archiviert" && g.status !== "pausiert" && goalState(g)[0] !== "done")
+  const act = (T.goals || []).filter((g) => !["archiviert", "pausiert", "uebernommen"].includes(g.status) && goalState(g)[0] !== "done")
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999")).slice(0, 6);
   if (!act.length) { box.appendChild(el("p", "empty", (T.goals || []).length ? "Alle Ziele erreicht oder pausiert. 🎉" : "Noch keine Ziele angelegt.")); return; }
   act.forEach((g) => { const [st] = goalState(g); const b = el("button", "ov-goal"); b.type = "button"; b.append(ring(goalPct(g), GCOL[st], 92, "", true), el("span", null, g.title));
     b.onclick = () => { goTab("goals"); setTimeout(() => $("goal-" + g.id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80); }; box.appendChild(b); });
 }
 
+/* ══ Meetings & Protokolle (nur Board) ══ */
+const MT = { list: [], slot: { weekday: 2, time: "19:00", place: "", title: "Board-Meeting" }, cur: null, removed: [], timer: null, saving: false, again: false };
+const WDN = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const isBoard = () => !!(ME && (ME.board || ME.role === "admin" || ME.root));
+const mtDate = (m, long) => { if (!m?.date) return ""; const d = pd(m.date); return (long ? WDN[d.getDay()] + ", " : WD[d.getDay()] + " ") + d.toLocaleDateString("de-DE", { day: "2-digit", month: long ? "long" : "2-digit", year: "numeric" }) + (m.time ? (long ? " um " : " · ") + m.time + " Uhr" : ""); };
+const mtLink = (m) => location.origin + "/admin/#meeting=" + m.id;
+async function loadMeetings() {
+  if (!isBoard()) { MT.list = []; return; }
+  try { const d = await api("meetings"); MT.list = d.meetings || []; MT.slot = d.slot || MT.slot; } catch { MT.list = []; }
+}
+function nextSlotDate() {
+  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const [hh, mm] = (MT.slot.time || "19:00").split(":").map(Number);
+  for (let i = 0; i < 8; i++) {
+    const x = new Date(d); x.setDate(d.getDate() + i);
+    if (x.getDay() !== Number(MT.slot.weekday)) continue;
+    if (i === 0 && (now.getHours() > hh || (now.getHours() === hh && now.getMinutes() > mm))) continue;
+    if (!MT.list.some((m) => m.date === isoDay(x) && m.status !== "abgesagt")) return isoDay(x);
+  }
+  const x = new Date(d); x.setDate(d.getDate() + 7); return isoDay(x);
+}
+function renderMeetings() {
+  document.querySelectorAll('[data-tab="meet"]').forEach((b) => { b.hidden = !isBoard(); });
+  if (!isBoard()) return;
+  $("mt-new").hidden = RO();
+  const sl = $("mt-slot"); sl.textContent = "Regulär: " + WDN[MT.slot.weekday] + "s um " + MT.slot.time + " Uhr" + (MT.slot.place ? " · " + MT.slot.place : "") + ". Nur für das Board sichtbar.";
+  if (ME?.role === "admin") { sl.append(" "); const a = el("a", null, "Rhythmus ändern"); a.onclick = openSlot; sl.appendChild(a); }
+  if (MT.cur) return;
+  const today = TODAY(), sorted = [...MT.list].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const next = sorted.find((m) => m.date >= today && m.status === "geplant");
+  const last = [...sorted].reverse().find((m) => m.date < today || m.status === "abgeschlossen");
+  // Nächstes Meeting
+  const nb = $("mt-next"); nb.textContent = "";
+  nb.appendChild(el("p", "eyebrow", "Nächstes Meeting"));
+  if (!next) {
+    nb.append(el("p", "mt-when", mtDate({ date: nextSlotDate(), time: MT.slot.time }, true)), el("p", "muted", "Noch nicht angelegt. Leg es an, dann kann jeder schon vorab Themen für die Tagesordnung eintragen."));
+    if (!RO()) { const b = el("button", "btn", "Meeting anlegen"); b.type = "button"; b.style.justifySelf = "start"; b.onclick = () => newMeeting(); nb.appendChild(b); }
+  } else {
+    nb.append(el("p", "mt-when", mtDate(next, true)), el("p", "muted", next.title + (next.place ? " · " + next.place : "")));
+    nb.appendChild(el("h3", null, "TAGESORDNUNG"));
+    const ol = el("ol", "mt-agenda");
+    (next.agenda || []).forEach((a) => { const li = el("li"); const t = el("span", null, a.text + " "); t.appendChild(el("small", null, a.by ? "– " + a.by : "")); li.appendChild(t); ol.appendChild(li); });
+    if (!(next.agenda || []).length) nb.appendChild(el("p", "empty", "Noch keine Punkte. Was soll besprochen werden?")); else nb.appendChild(ol);
+    const add = el("form", "mt-add"); const inp = el("input"); inp.type = "text"; inp.maxLength = 300; inp.placeholder = "Thema für die Tagesordnung vorschlagen …";
+    const b = el("button", "btn sm", "Hinzufügen"); b.type = "submit"; add.append(inp, b);
+    add.onsubmit = async (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; b.disabled = true;
+      try { const d = await api("addAgenda", { id: next.id, text: v }); MT.list = MT.list.filter((x) => x.id !== next.id).concat(d.meeting); renderMeetings(); toast("Punkt ergänzt"); } catch { toast("Konnte nicht speichern."); b.disabled = false; } };
+    nb.appendChild(add);
+    const ac = el("div", "mt-actions"); const o = el("button", "btn ghost sm", RO() ? "Ansehen" : "Öffnen & Protokoll schreiben"); o.type = "button"; o.onclick = () => openMeeting(next.id);
+    const sh = el("button", "btn ghost sm", "Link teilen"); sh.type = "button"; sh.onclick = () => shareMeeting(next);
+    ac.append(o, sh); nb.appendChild(ac);
+  }
+  // Letztes Meeting
+  const lb = $("mt-last"); lb.textContent = ""; lb.appendChild(el("p", "eyebrow", "Worüber wir zuletzt gesprochen haben"));
+  if (!last) lb.appendChild(el("p", "empty", "Noch kein Protokoll vorhanden."));
+  else {
+    lb.append(el("p", "mt-when", mtDate(last, true)), el("p", "muted", last.title));
+    const topics = (last.agenda || []).map((a) => a.text);
+    if (topics.length) { lb.appendChild(el("h3", null, "THEMEN")); const ul = el("ul", "mt-agenda"); topics.forEach((t) => ul.appendChild(el("li", null, t))); lb.appendChild(ul); }
+    if ((last.decisions || []).length) { lb.appendChild(el("h3", null, "BESCHLÜSSE")); const ul = el("ul", "mt-agenda"); last.decisions.forEach((d) => ul.appendChild(el("li", null, d.text))); lb.appendChild(ul); }
+    const openA = (last.actions || []).filter((a) => { const t = a.taskId && T.tasks.find((x) => x.id === a.taskId); return !t || t.status !== "erledigt"; });
+    if (openA.length) { lb.appendChild(el("h3", null, "OFFENE AUFGABEN")); const ul = el("ul", "mt-agenda"); openA.forEach((a) => { const u = userById(a.who); ul.appendChild(el("li", null, a.text + (u ? " – " + u.name : "") + (a.due ? " (bis " + shortDate(a.due) + ")" : ""))); }); lb.appendChild(ul); }
+    const o = el("button", "btn ghost sm", "Ganzes Protokoll"); o.type = "button"; o.style.justifySelf = "start"; o.onclick = () => openMeeting(last.id); lb.appendChild(o);
+  }
+  renderMeetingList();
+}
+function renderMeetingList() {
+  const box = $("mt-list"); box.textContent = ""; const q = $("mt-search").value.trim().toLowerCase();
+  const rows = [...MT.list].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).filter((m) => !q || JSON.stringify([m.title, m.agenda, m.notes, m.decisions, m.actions]).toLowerCase().includes(q));
+  if (!rows.length) { box.appendChild(el("p", "empty", q ? "Nichts gefunden." : "Noch keine Meetings.")); return; }
+  rows.forEach((m) => {
+    const r = el("button", "mt-row"); r.type = "button"; r.onclick = () => openMeeting(m.id);
+    const d = el("div", "d", pd(m.date).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })); d.appendChild(el("small", null, WD[pd(m.date).getDay()] + (m.time ? " · " + m.time : "")));
+    const t = el("div"); t.appendChild(el("b", null, m.title)); t.appendChild(el("div", "s", (m.agenda || []).map((a) => a.text).join(" · ") || "Keine Tagesordnung"));
+    const st = m.status === "abgeschlossen" ? ["ok", "Protokoll"] : m.status === "abgesagt" ? ["grey", "Abgesagt"] : m.date < TODAY() ? ["grey", "Ohne Abschluss"] : ["", "Geplant"];
+    r.append(d, t, el("span", "pill " + st[0], st[1])); box.appendChild(r);
+  });
+}
+$("mt-search").addEventListener("input", renderMeetingList);
+$("mt-new").addEventListener("click", () => newMeeting());
+async function newMeeting() {
+  const date = nextSlotDate();
+  try { const d = await api("saveMeeting", { meeting: { date, time: MT.slot.time, place: MT.slot.place, title: MT.slot.title || "Board-Meeting", agenda: [] } });
+    MT.list.push(d.meeting); openMeeting(d.meeting.id); toast("Meeting angelegt – steht auch im Team-Kalender"); } catch { toast("Konnte nicht anlegen."); }
+}
+function openSlot() {
+  $("ms-wd").value = String(MT.slot.weekday); $("ms-time").value = MT.slot.time; $("ms-title").value = MT.slot.title || ""; $("ms-place").value = MT.slot.place || "";
+  $("ms-dlg").showModal();
+}
+$("ms-form").addEventListener("submit", async (e) => { e.preventDefault();
+  try { const d = await api("saveMeetSlot", { slot: { weekday: $("ms-wd").value, time: $("ms-time").value, title: $("ms-title").value.trim(), place: $("ms-place").value.trim() } }); MT.slot = d.slot; $("ms-dlg").close(); renderMeetings(); toast("Regulärer Termin gespeichert"); } catch { toast("Konnte nicht speichern."); } });
+
+/* Einzelnes Meeting: Tagesordnung, Protokoll, Beschlüsse, Aufgaben */
+function mtSaveState(t, ok) { const s = $("mtv-save"); if (s) { s.textContent = t; s.className = "mtv-save" + (ok ? " ok" : ""); } }
+function mtChanged() { if (RO()) return; mtSaveState("Wird gespeichert …"); clearTimeout(MT.timer); MT.timer = setTimeout(mtSave, 900); }
+async function mtSave() {
+  if (!MT.cur) return; if (MT.saving) { MT.again = true; return; }
+  MT.saving = true; const sentRemoved = [...MT.removed];
+  try {
+    const d = await api("saveMeeting", { meeting: MT.cur, removedAgenda: sentRemoved });
+    MT.removed = MT.removed.filter((x) => !sentRemoved.includes(x));
+    const known = new Set(MT.cur.agenda.map((a) => a.id)); const extra = (d.meeting.agenda || []).filter((a) => !known.has(a.id));
+    MT.cur.calId = d.meeting.calId; MT.cur.updatedAt = d.meeting.updatedAt;
+    if (extra.length) { MT.cur.agenda.push(...extra); if (!$("mtv-agenda").contains(document.activeElement)) renderAgendaItems(); toast(extra.length + " neue(r) Punkt(e) von anderen ergänzt"); }
+    MT.list = MT.list.filter((x) => x.id !== MT.cur.id).concat(JSON.parse(JSON.stringify(MT.cur)));
+    mtSaveState("✓ Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), true);
+  } catch (e) { mtSaveState("Nicht gespeichert – bitte Verbindung prüfen"); }
+  finally { MT.saving = false; if (MT.again) { MT.again = false; mtSave(); } }
+}
+window.addEventListener("beforeunload", (e) => { if (MT.saving || MT.timer && $("mtv-save")?.textContent.startsWith("Wird")) { e.preventDefault(); e.returnValue = ""; } });
+function closeMeeting() { if (MT.timer) { clearTimeout(MT.timer); MT.timer = null; if (!RO()) mtSave(); } MT.cur = null; $("mt-view").hidden = true; $("mt-home").hidden = false; $("mt-new").hidden = RO(); renderMeetings(); window.scrollTo(0, 0); }
+function autosize2(t) { t.style.height = "auto"; t.style.height = Math.max(44, t.scrollHeight + 2) + "px"; }
+function openMeeting(id) {
+  const m = MT.list.find((x) => x.id === id); if (!m) { toast("Meeting nicht gefunden"); return; }
+  goTab("meet");
+  MT.cur = JSON.parse(JSON.stringify(m)); MT.cur.agenda ||= []; MT.cur.decisions ||= []; MT.cur.actions ||= []; MT.cur.attendees ||= []; MT.cur.goals ||= []; MT.removed = [];
+  const ro = RO(), c = MT.cur, v = $("mt-view"); v.textContent = ""; v.hidden = false; $("mt-home").hidden = true; $("mt-new").hidden = true;
+  const wrap = el("div", "mtv");
+  // Kopf
+  const top = el("div", "mtv-top noprint"); const back = el("button", "btn ghost sm", "← Alle Meetings"); back.type = "button"; back.onclick = closeMeeting;
+  const right = el("div", "mt-actions"); right.append(el("span", "mtv-save"));
+  right.lastChild.id = "mtv-save";
+  const shb = el("button", "btn ghost sm", "Teilen"); shb.type = "button"; shb.onclick = () => shareMeeting(c);
+  const pr = el("button", "btn ghost sm", "Drucken / PDF"); pr.type = "button"; pr.onclick = () => printMeeting(c);
+  right.append(shb, pr);
+  if (!ro) { const del = el("button", "btn red sm", "Löschen"); del.type = "button"; del.onclick = async () => { if (!confirm("Meeting „" + c.title + "“ vom " + mtDate(c) + " mit Protokoll löschen?")) return; await api("deleteMeeting", { id: c.id }); MT.list = MT.list.filter((x) => x.id !== c.id); MT.cur = null; closeMeeting(); toast("Meeting gelöscht"); }; right.appendChild(del); }
+  top.append(back, right); wrap.appendChild(top);
+  // Eckdaten
+  const meta = el("div", "card"); const mg = el("div", "mtv-meta");
+  const inp = (type, val, ph, key, lab) => { const l = el("label", "f", lab); const i = el("input"); i.type = type; i.value = val || ""; if (ph) i.placeholder = ph; i.disabled = ro; i.oninput = () => { c[key] = i.value; mtChanged(); }; l.appendChild(i); return l; };
+  mg.append(inp("text", c.title, "Board-Meeting", "title", "Titel"), inp("date", c.date, "", "date", "Datum"), inp("time", c.time, "", "time", "Uhrzeit"), inp("text", c.place, "Ort oder Zoom-Link", "place", "Ort"));
+  const sl = el("label", "f", "Status"); const ss = el("select"); [["geplant", "Geplant"], ["abgeschlossen", "Protokoll fertig"], ["abgesagt", "Abgesagt"]].forEach(([a, b]) => { const o = el("option", null, b); o.value = a; ss.appendChild(o); }); ss.value = c.status || "geplant"; ss.disabled = ro; ss.onchange = () => { c.status = ss.value; mtChanged(); }; sl.appendChild(ss); mg.appendChild(sl);
+  meta.append(el("p", "eyebrow", mtDate(c, true)), mg); wrap.appendChild(meta);
+  // Tagesordnung
+  const ag = el("div", "card mtv-sec"); const h = el("h2", null, "Tagesordnung & Notizen "); h.appendChild(el("small", null, "Jeder aus dem Board kann vorab Punkte ergänzen")); ag.appendChild(h);
+  const box = el("div"); box.id = "mtv-agenda"; box.style.cssText = "display:grid;gap:10px"; ag.appendChild(box);
+  const add = el("form", "mt-add"); const ai = el("input"); ai.type = "text"; ai.maxLength = 300; ai.placeholder = "Neuer Punkt … (Enter)"; const ab = el("button", "btn sm", "+ Punkt"); ab.type = "submit"; add.append(ai, ab);
+  add.onsubmit = async (e) => { e.preventDefault(); const t = ai.value.trim(); if (!t) return; ai.value = "";
+    if (ro) { try { const d = await api("addAgenda", { id: c.id, text: t }); c.agenda = d.meeting.agenda; MT.list = MT.list.filter((x) => x.id !== c.id).concat(d.meeting); renderAgendaItems(); } catch { toast("Konnte nicht speichern."); } return; }
+    c.agenda.push({ id: "a" + Math.random().toString(36).slice(2, 8), text: t, by: ME?.name || "", notes: "", done: false }); renderAgendaItems(); mtChanged(); ai.focus(); };
+  ag.appendChild(add); wrap.appendChild(ag);
+  // Beschlüsse
+  const de = el("div", "card mtv-sec"); de.appendChild(el("h2", null, "Beschlüsse")); const dl = el("div", "quick"); dl.id = "mtv-dec"; de.appendChild(dl); wrap.appendChild(de);
+  // Aufgaben
+  const ac = el("div", "card mtv-sec"); const ah = el("h2", null, "Aufgaben – wer macht was bis wann "); ah.appendChild(el("small", null, "werden mit einem Klick zu Aufgaben im Team-Bereich")); ac.appendChild(ah);
+  const al = el("div", "quick"); al.id = "mtv-act"; ac.appendChild(al);
+  if (!ro) { const tb = el("button", "btn sm", "Als Aufgaben verteilen"); tb.type = "button"; tb.id = "mtv-tasks"; tb.style.justifySelf = "start";
+    tb.onclick = async () => { clearTimeout(MT.timer); await mtSave(); tb.disabled = true; try { const d = await api("meetingTasks", { id: c.id }); c.actions = d.meeting.actions; renderQuick(); await loadTeam(); renderTasks(); toast(d.tasks.length ? d.tasks.length + " Aufgabe(n) angelegt und zugewiesen" : "Alle Aufgaben sind schon angelegt"); } catch { toast("Konnte nicht anlegen."); } finally { tb.disabled = false; } };
+    ac.appendChild(tb); }
+  wrap.appendChild(ac);
+  // Weitere Notizen
+  const no = el("div", "card mtv-sec"); no.appendChild(el("h2", null, "Weitere Notizen")); const nt = el("textarea", "mtv-notes"); nt.value = c.notes || ""; nt.placeholder = "Alles, was sonst noch wichtig war …"; nt.disabled = ro; nt.oninput = () => { c.notes = nt.value; autosize2(nt); mtChanged(); }; no.appendChild(nt); wrap.appendChild(no); setTimeout(() => autosize2(nt), 0);
+  // Teilnehmer & Ziele
+  const pa = el("div", "card mtv-sec"); pa.appendChild(el("h2", null, "Wer war dabei?")); const ch = el("div", "chips");
+  T.users.forEach((u) => { const b = el("button", "chip", u.name); b.type = "button"; b.setAttribute("aria-pressed", String(c.attendees.includes(u.id))); b.disabled = ro;
+    b.onclick = () => { c.attendees = c.attendees.includes(u.id) ? c.attendees.filter((x) => x !== u.id) : [...c.attendees, u.id]; b.setAttribute("aria-pressed", String(c.attendees.includes(u.id))); mtChanged(); }; ch.appendChild(b); });
+  pa.appendChild(ch); const gi = el("input"); gi.type = "text"; gi.placeholder = "Gäste (optional)"; gi.value = c.guests || ""; gi.disabled = ro; gi.oninput = () => { c.guests = gi.value; mtChanged(); }; pa.appendChild(gi);
+  const goals = (T.goals || []).filter((g) => !["archiviert", "uebernommen"].includes(g.status) || c.goals.includes(g.id));
+  if (goals.length) { pa.appendChild(el("h2", null, "Über welche Ziele wurde gesprochen?")); const gc = el("div", "chips");
+    goals.forEach((g) => { const b = el("button", "chip", g.title + " · " + Math.round(goalPct(g) ?? 0) + " %"); b.type = "button"; b.setAttribute("aria-pressed", String(c.goals.includes(g.id))); b.disabled = ro;
+      b.onclick = () => { c.goals = c.goals.includes(g.id) ? c.goals.filter((x) => x !== g.id) : [...c.goals, g.id]; b.setAttribute("aria-pressed", String(c.goals.includes(g.id))); mtChanged(); }; gc.appendChild(b); });
+    pa.appendChild(gc); }
+  wrap.appendChild(pa);
+  // Teilen & abschließen
+  const sh = el("div", "card mtv-sec noprint"); sh.appendChild(el("h2", null, "Mit dem Board teilen")); sh.appendChild(shareBox(c)); wrap.appendChild(sh);
+  v.appendChild(wrap);
+  renderAgendaItems(); renderQuick();
+  mtSaveState(c.updatedAt ? "Zuletzt gespeichert " + fmtTs(c.updatedAt) + (c.updatedBy ? " von " + c.updatedBy : "") : "", true);
+  if (RO()) mtSaveState("Nur ansehen – Punkte für die Tagesordnung kannst du trotzdem ergänzen");
+  history.replaceState(null, "", location.pathname);
+  window.scrollTo(0, 0);
+}
+function renderAgendaItems() {
+  const box = $("mtv-agenda"); if (!box) return; box.textContent = ""; const c = MT.cur, ro = RO();
+  if (!c.agenda.length) box.appendChild(el("p", "empty", "Noch keine Punkte. Füge unten das erste Thema hinzu."));
+  c.agenda.forEach((a, i) => {
+    const it = el("div", "ag-item" + (a.done ? " done" : "")); const hh = el("div", "ag-h");
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = !!a.done; cb.title = "Besprochen"; cb.disabled = ro; cb.onchange = () => { a.done = cb.checked; it.classList.toggle("done", a.done); mtChanged(); };
+    const t = el("input"); t.type = "text"; t.value = a.text; t.maxLength = 300; t.disabled = ro; t.setAttribute("aria-label", "Punkt " + (i + 1)); t.oninput = () => { a.text = t.value; mtChanged(); };
+    const right = el("div"); right.style.cssText = "display:flex;gap:8px;align-items:center"; if (a.by) right.appendChild(el("span", "ag-by", a.by));
+    if (!ro) { const x = el("button", "x", "Entfernen"); x.type = "button"; x.onclick = () => { if ((a.notes || "").trim() && !confirm("Punkt mit Notizen entfernen?")) return; c.agenda = c.agenda.filter((z) => z.id !== a.id); MT.removed.push(a.id); renderAgendaItems(); mtChanged(); }; right.appendChild(x); }
+    hh.append(cb, t, right); it.appendChild(hh);
+    if (!ro || a.notes) { const n = el("textarea"); n.value = a.notes || ""; n.placeholder = "Notizen: Was wurde gesagt? Was ist das Ergebnis?"; n.disabled = ro; n.oninput = () => { a.notes = n.value; autosize2(n); mtChanged(); }; it.appendChild(n); setTimeout(() => autosize2(n), 0); }
+    box.appendChild(it);
+  });
+}
+function renderQuick() {
+  const c = MT.cur, ro = RO();
+  const dl = $("mtv-dec"); dl.textContent = "";
+  const decRow = (d) => { const r = el("div", "quick-row"); const i = el("input"); i.type = "text"; i.value = d ? d.text : ""; i.placeholder = d ? "" : "Neuer Beschluss … (Enter)"; i.disabled = ro; i.maxLength = 500;
+    i.oninput = () => { if (d) { d.text = i.value; mtChanged(); } };
+    i.onkeydown = (e) => { if (e.key !== "Enter") return; e.preventDefault(); if (!d) { const v = i.value.trim(); if (!v) return; c.decisions.push({ id: "d" + Math.random().toString(36).slice(2, 8), text: v }); renderQuick(); mtChanged(); $("mtv-dec").lastChild.querySelector("input").focus(); } else $("mtv-dec").lastChild.querySelector("input")?.focus(); };
+    r.appendChild(i);
+    if (d && !ro) { const x = el("button", "x", "Entfernen"); x.type = "button"; x.onclick = () => { c.decisions = c.decisions.filter((z) => z !== d); renderQuick(); mtChanged(); }; r.appendChild(x); }
+    return r; };
+  c.decisions.forEach((d) => dl.appendChild(decRow(d))); if (!ro) dl.appendChild(decRow(null)); else if (!c.decisions.length) dl.appendChild(el("p", "empty", "Keine Beschlüsse."));
+  const al = $("mtv-act"); al.textContent = "";
+  const actRow = (a) => { const r = el("div", "quick-row"); const i = el("input"); i.type = "text"; i.value = a ? a.text : ""; i.placeholder = a ? "" : "Neue Aufgabe … (Enter)"; i.disabled = ro; i.maxLength = 300;
+    const who = el("select"); fillSelect(who, peopleOpts(), a ? a.who : "alle"); who.disabled = ro; who.setAttribute("aria-label", "Zuständig");
+    const due = el("input"); due.type = "date"; due.value = a ? a.due || "" : ""; due.disabled = ro; due.setAttribute("aria-label", "Bis wann");
+    const commit = () => { const v = i.value.trim(); if (!v) return; c.actions.push({ id: "x" + Math.random().toString(36).slice(2, 8), text: v, who: who.value, due: due.value, taskId: "" }); renderQuick(); mtChanged(); $("mtv-act").lastChild.querySelector("input").focus(); };
+    if (a) { i.oninput = () => { a.text = i.value; mtChanged(); }; who.onchange = () => { a.who = who.value; mtChanged(); }; due.onchange = () => { a.due = due.value; mtChanged(); }; }
+    i.onkeydown = (e) => { if (e.key !== "Enter") return; e.preventDefault(); if (!a) commit(); else $("mtv-act").lastChild.querySelector("input")?.focus(); };
+    r.append(i, who, due);
+    if (a?.taskId) r.appendChild(el("span", "tk", "✓ Aufgabe"));
+    if (!a && !ro) { const b = el("button", "btn ghost sm", "+"); b.type = "button"; b.title = "Hinzufügen"; b.onclick = commit; r.appendChild(b); }
+    if (a && !ro) { const x = el("button", "x", "Entfernen"); x.type = "button"; x.onclick = () => { c.actions = c.actions.filter((z) => z !== a); renderQuick(); mtChanged(); }; r.appendChild(x); }
+    return r; };
+  c.actions.forEach((a) => al.appendChild(actRow(a))); if (!ro) al.appendChild(actRow(null)); else if (!c.actions.length) al.appendChild(el("p", "empty", "Keine Aufgaben."));
+  const tb = $("mtv-tasks"); if (tb) { const n = c.actions.filter((a) => !a.taskId && a.text).length; tb.textContent = n ? "Als Aufgaben verteilen (" + n + ")" : "Alle Aufgaben angelegt ✓"; tb.disabled = !n; }
+}
+function shareBox(m) {
+  const b = el("div", "share"); const link = mtLink(m);
+  b.appendChild(el("p", "muted", "Der Link öffnet dieses Meeting im Team-Bereich. Sehen können es nur angemeldete Board-Mitglieder – für alle anderen ist es gesperrt."));
+  b.appendChild(el("code", null, link));
+  const row = el("div", "mt-actions");
+  const cp = el("button", "btn sm", "Link kopieren"); cp.type = "button"; cp.onclick = async () => { try { await navigator.clipboard.writeText(link); toast("Link kopiert"); } catch { prompt("Link kopieren:", link); } };
+  const wa = el("a", "btn ghost sm wa", "Per WhatsApp"); wa.target = "_blank"; wa.rel = "noopener";
+  wa.href = "https://wa.me/?text=" + encodeURIComponent((m.status === "abgeschlossen" ? "📄 Protokoll: " : "🗓️ ") + m.title + " – " + mtDate(m, true) + "\n" + ((m.agenda || []).length ? "\nThemen:\n" + m.agenda.map((a, i) => (i + 1) + ". " + a.text).join("\n") + "\n" : "") + "\nTagesordnung & Protokoll (nur für das Board):\n" + link);
+  row.append(cp, wa);
+  if (!RO()) {
+    const mail = (kind, label) => { const x = el("button", "btn ghost sm", label); x.type = "button"; x.onclick = async () => { if (!confirm((kind === "agenda" ? "Tagesordnung" : "Protokoll") + " jetzt per E-Mail an alle Board-Mitglieder schicken?")) return; x.disabled = true; clearTimeout(MT.timer); await mtSave();
+      try { const d = await api("notifyMeeting", { id: m.id, kind }); toast("An " + d.mailed + " von " + d.total + " Board-Mitgliedern gesendet"); } catch { toast("Senden fehlgeschlagen"); } finally { x.disabled = false; } }; return x; };
+    row.append(mail("agenda", "Tagesordnung per Mail"), mail("protokoll", "Protokoll per Mail"));
+  }
+  b.appendChild(row); return b;
+}
+function shareMeeting(m) {
+  const d = $("rl-dlg"); if (!d) return;
+  $("rl-eb").textContent = "Nur für das Board"; $("rl-h").textContent = m.title + " – " + mtDate(m);
+  $("rl-txt").textContent = "Schick den Link ins Board. Geöffnet werden kann er nur von angemeldeten Board-Mitgliedern.";
+  $("rl-url").textContent = mtLink(m);
+  $("rl-wa").href = "https://wa.me/?text=" + encodeURIComponent("🗓️ " + m.title + " – " + mtDate(m, true) + "\n" + ((m.agenda || []).length ? "\nThemen:\n" + m.agenda.map((a, i) => (i + 1) + ". " + a.text).join("\n") + "\n" : "") + "\nTagesordnung & Protokoll:\n" + mtLink(m)); $("rl-wa").textContent = "Per WhatsApp teilen";
+  d.showModal();
+}
+function printMeeting(m) {
+  const e = (t) => String(t ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const people = (m.attendees || []).map((id) => userById(id)?.name).filter(Boolean).concat(m.guests ? [m.guests] : []);
+  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${e(m.title)} – ${e(m.date)}</title><style>body{font:14px/1.55 Poppins,Arial,sans-serif;color:#15233B;max-width:760px;margin:30px auto;padding:0 20px}h1{font:600 24px Georgia,serif;margin:0}h2{font:600 15px Georgia,serif;margin:22px 0 8px;border-bottom:1px solid #DDE3EC;padding-bottom:4px}.m{color:#5A6880;margin:4px 0 0}.it{margin:0 0 10px}.it b{display:block}.it p{margin:2px 0 0;white-space:pre-line}ul{margin:0;padding-left:20px}.k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#B98A3C}</style></head><body>
+<p class="k">Newness of Life · Protokoll</p><h1>${e(m.title)}</h1><p class="m">${e(mtDate(m, true))}${m.place ? " · " + e(m.place) : ""}</p>${people.length ? `<p class="m">Dabei: ${e(people.join(", "))}</p>` : ""}
+<h2>Tagesordnung &amp; Notizen</h2>${(m.agenda || []).map((a, i) => `<div class="it"><b>${i + 1}. ${e(a.text)}${a.done ? " ✓" : ""}</b>${a.notes ? `<p>${e(a.notes)}</p>` : ""}</div>`).join("") || "<p>–</p>"}
+${(m.decisions || []).length ? `<h2>Beschlüsse</h2><ul>${m.decisions.map((d) => `<li>${e(d.text)}</li>`).join("")}</ul>` : ""}
+${(m.actions || []).length ? `<h2>Aufgaben</h2><ul>${m.actions.map((a) => `<li>${e(a.text)}${a.who && a.who !== "alle" ? " – " + e(userById(a.who)?.name || "") : ""}${a.due ? " (bis " + e(a.due.split("-").reverse().join(".")) + ")" : ""}</li>`).join("")}</ul>` : ""}
+${m.notes ? `<h2>Weitere Notizen</h2><p style="white-space:pre-line">${e(m.notes)}</p>` : ""}
+<script>onload=()=>print()<\/script></body></html>`;
+  const w = open("", "_blank"); if (!w) { toast("Bitte Pop-ups erlauben"); return; } w.document.write(html); w.document.close();
+}
+
 function renderAll() { renderOverview(); renderPrayer(); renderEvents(); renderRegSelect(); renderRegs(); renderTeamAll(); }
 
-window.addEventListener("hashchange", () => { const lm = location.hash.match(/^#login=([\w.-]+)/); const rm = location.hash.match(/^#reset=([\w-]+)/); if (lm) useLoginLink(lm[1]); else if (rm) showReset(rm[1]); });
+window.addEventListener("hashchange", () => { const lm = location.hash.match(/^#login=([\w.-]+)/); const rm = location.hash.match(/^#reset=([\w-]+)/); if (lm) useLoginLink(lm[1]); else if (rm) showReset(rm[1]); else if (ME && /^#(meeting=|ziele|task=|cal=|proj=)/.test(location.hash)) handleHash(); });
 { const lm = location.hash.match(/^#login=([\w.-]+)/); const rm = location.hash.match(/^#reset=([\w-]+)/); if (lm) useLoginLink(lm[1]); else if (rm) showReset(rm[1]); else if (location.hash === "#registrieren" && !TOKEN) { loginPane("rg-form"); setTimeout(() => $("rg-name")?.focus(), 100); } else if (TOKEN) start(); }
 /* Einladen: E-Mail eintragen oder Registrierungs-Link teilen */
 { const link = location.origin + "/admin/#registrieren"; $("iv-link").textContent = link;
@@ -3087,7 +3498,7 @@ window.addEventListener("hashchange", () => { const lm = location.hash.match(/^#
   $("iv-copy").addEventListener("click", () => navigator.clipboard.writeText(link).then(() => toast("Link kopiert"), () => prompt("Link kopieren:", link)));
   $("iv-form").addEventListener("submit", async (e) => {
     e.preventDefault(); const m = $("iv-msg"); m.className = "msg"; m.textContent = "";
-    const d = { name: $("iv-name").value.trim(), email: $("iv-email").value.trim(), role: $("iv-role").value, bereich: $("iv-bereich").value.trim() };
+    const d = { name: $("iv-name").value.trim(), email: $("iv-email").value.trim(), role: $("iv-role").value, bereich: $("iv-bereich").value.trim(), board: $("iv-board").checked };
     if (d.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) { m.className = "msg err"; m.textContent = "Bitte Name und eine gültige E-Mail eintragen."; return; }
     const b = $("iv-send"); b.disabled = true;
     try { const r = await api("inviteUser", d); if (!r.ok) throw new Error("send");

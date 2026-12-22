@@ -68,6 +68,20 @@ export async function runReminders(now = berlinNow()) {
     log.push("cal " + c.id);
   }
 
+  // 4) Jahresende: ab 1. Oktober monatlich fragen, ob offene Ziele ins nächste Jahr übernommen werden
+  if (hour === 9 && ["10-01", "11-01", "12-01"].includes(today.slice(5))) {
+    const year = Number(today.slice(0, 4));
+    const pct = (g) => g.kind === "zahl" ? (g.target !== g.startValue ? (g.current - g.startValue) / (g.target - g.startValue) * 100 : 0)
+      : g.kind === "schritte" ? (g.steps || []).filter((x) => x.done).length / Math.max(1, (g.steps || []).length) * 100
+      : (() => { const v = Object.values(g.ratings || {}); return v.length ? v.reduce((a, x) => a + x.p, 0) / v.length : 0; })();
+    const open = (await loadTeamItems("goal/")).filter((g) => (g.year || Number((g.due || "").slice(0, 4))) <= year && ["aktiv", "pausiert"].includes(g.status || "aktiv") && pct(g) < 100);
+    if (open.length && (await once("goalyear/" + today))) {
+      const admins = users.filter((u) => u.role === "admin").map((u) => u.id).concat("root");
+      await sendPush(admins, { title: `🎯 ${open.length} Ziel${open.length > 1 ? "e" : ""} für ${year} noch offen`, body: `Sollen sie ins Jahr ${year + 1} übernommen werden? Jetzt durchgehen.`, url: URL_ + "#ziele", tag: "goalyear" });
+      log.push("goalyear " + open.length);
+    }
+  }
+
   // Alte Merker (älter als 40 Tage) aufräumen, einmal pro Nacht
   if (hour === 3) {
     const { blobs } = await st.list({ prefix: "sent/" });

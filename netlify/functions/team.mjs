@@ -25,10 +25,11 @@ const notify = async (uids, payload) => { try { await sendPush(uids, payload); }
 
 // Nur für Admins (Emmanuel / Haupt-Passwort): Konten, Spendendaten, Sicherungen.
 // „Nur ansehen“: darf lesen, kommentieren, eigene Aufgaben abhaken, eigenes Konto pflegen
-const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "goals", "rateGoal", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
+const READ_OK = new Set(["me", "team", "tasks", "calendar", "projects", "goals", "rateGoal", "meetings", "addAgenda", "data", "docs", "getDoc", "content", "commentTask", "saveTask",
   "changePassword", "saveMyPhone", "pushInfo", "pushSubscribe", "pushUnsubscribe", "pushTest"]);
 const ADMIN_ONLY = new Set(["inviteUser", "saveContent", "approveUser", "rejectUser", "makeResetLink", "users", "saveUser", "deleteUser", "backup", "backupToDrive", "renewIcal"]);
 
+const BOARD_ONLY = new Set(["meetings", "saveMeeting", "addAgenda", "deleteMeeting", "meetingTasks", "notifyMeeting", "saveMeetSlot"]);
 const MAX_FILE = 4_200_000; // ca. 4 MB pro Datei (Grenze der Server-Funktion)
 const safeName = (n) => clean(n, 140).replace(/[\\/:*?"<>|]+/g, "_") || "datei";
 
@@ -168,6 +169,7 @@ export default async (req) => {
   if (!me) return json({ error: "login" }, 401);
   if (ADMIN_ONLY.has(b.action) && me.role !== "admin") return json({ error: "keine_berechtigung" }, 403);
   if (me.role === "lesen" && !READ_OK.has(b.action)) return json({ error: "nur_ansehen" }, 403);
+  if (BOARD_ONLY.has(b.action) && !me.board) return json({ error: "nur_board" }, 403);
   if (me.role === "lesen" && b.action === "saveTask") {
     const t = b.task || {};
     const old = t.id ? await (await store("team")).get("task/" + clean(t.id, 40), { type: "json" }) : null;
@@ -206,7 +208,7 @@ export default async (req) => {
       const list = await loadUsers();
       const u = list.find((x) => x.id === b.id && x.pending);
       if (!u) return json({ error: "nicht_gefunden" }, 404);
-      u.pending = false; u.active = true; u.role = oneOf(b.role, ROLES, "team"); u.bereich = clean(b.bereich, 300) || u.bereich || "";
+      u.pending = false; u.active = true; u.role = oneOf(b.role, ROLES, "team"); if (b.board !== undefined) u.board = !!b.board; u.bereich = clean(b.bereich, 300) || u.bereich || "";
       u.ver = (u.ver || 0) + 1; u.approvedBy = me.name; u.updatedAt = new Date().toISOString();
       await saveUsers(list);
       await notify([u.id], { title: "✅ Willkommen im Team von Newness of Life!", body: "Dein Konto ist freigeschaltet. Du kannst dich jetzt anmelden.", url: ADMIN_URL, tag: "welcome" });
@@ -237,7 +239,7 @@ export default async (req) => {
         let base = email.split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 30) || "person", username = base, i = 2;
         while (list.some((x) => x.username === username)) username = base + i++;
         u = { id: "u-" + rid(5), name: clean(b.name, 60), username, email, bereich: clean(b.bereich, 300), color: "", phone: normPhone(b.phone),
-          role: oneOf(b.role, ROLES, "team"), active: true, pending: false, pw: hashPw(rid(24)), mustChange: false,
+          role: oneOf(b.role, ROLES, "team"), board: !!b.board, active: true, pending: false, pw: hashPw(rid(24)), mustChange: false,
           createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         list.push(u);
       }
@@ -276,7 +278,7 @@ export default async (req) => {
         ...(old || {}),
         id: old?.id || "u-" + rid(5),
         name: clean(x.name, 60), username, email, bereich: clean(x.bereich, 300), color: clean(x.color, 20), phone: normPhone(x.phone),
-        role: oneOf(x.role, ROLES, "team"), active: x.active !== false, pending: old?.pending && x.active === false ? true : false,
+        role: oneOf(x.role, ROLES, "team"), board: x.board === undefined ? !!old?.board : !!x.board, active: x.active !== false, pending: old?.pending && x.active === false ? true : false,
         createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
       if (pw) { u.pw = hashPw(pw); u.mustChange = true; u.resetRequestAt = ""; delete u.resetHash; delete u.resetExp; }
@@ -508,8 +510,33 @@ export default async (req) => {
     }
 
     /* ── Ziele (messbar, mit Fortschritt) ── */
-    case "goals":
-      return json({ goals: await loadTeamItems("goal/") });
+    case "goals": {
+      const goals = (await loadTeamItems("goal/")).map((g) => g.year ? g : { ...g, year: Number((g.due || g.start || g.createdAt || "").slice(0, 4)) || new Date().getFullYear() });
+      return json({ goals });
+    }
+
+    case "carryGoal": {
+      const st = await store("team");
+      const g = await st.get("goal/" + clean(b.id, 40), { type: "json" });
+      if (!g) return json({ error: "nicht_gefunden" }, 404);
+      if (g.carriedTo) return json({ error: "schon_uebernommen" }, 409);
+      const fromYear = g.year || Number((g.due || g.createdAt || "").slice(0, 4)) || new Date().getFullYear();
+      const y = Math.max(fromYear + 1, Math.min(2100, parseInt(b.year, 10) || fromYear + 1));
+      const now = new Date().toISOString();
+      const pct = g.kind === "zahl" ? (g.target !== g.startValue ? Math.round(Math.max(0, Math.min(1, (g.current - g.startValue) / (g.target - g.startValue))) * 100) : 0)
+        : g.kind === "schritte" ? Math.round(((g.steps || []).filter((s) => s.done).length / Math.max(1, (g.steps || []).length)) * 100)
+        : (() => { const v = Object.values(g.ratings || {}); return v.length ? Math.round(v.reduce((a, x) => a + x.p, 0) / v.length) : 0; })();
+      const n = {
+        ...g, id: "g-" + Date.now().toString(36) + rid(2), year: y, start: y + "-01-01", due: g.due ? y + g.due.slice(4) : y + "-12-31",
+        status: "aktiv", carriedFrom: g.id, carriedTo: "", ratings: {}, createdBy: me.name, createdAt: now, updatedAt: now, updatedBy: me.name,
+        log: [{ at: now, by: me.name, text: `Aus ${fromYear} übernommen (Stand dort: ${pct} %)` }],
+      };
+      if (g.kind === "einschaetzung" && Object.keys(g.ratings || {}).length) n.why = (g.why ? g.why + "\n" : "") + `Einschätzung Ende ${fromYear}: ${pct} %`;
+      g.status = "uebernommen"; g.carriedTo = n.id; g.updatedAt = now; g.updatedBy = me.name;
+      g.log = [...(g.log || []), { at: now, by: me.name, text: `Ins Jahr ${y} übernommen` }].slice(-60);
+      await st.setJSON("goal/" + n.id, n); await st.setJSON("goal/" + g.id, g);
+      return json({ ok: true, goal: g, next: n });
+    }
 
     case "saveGoal": {
       const x = b.goal || {};
@@ -527,7 +554,8 @@ export default async (req) => {
         due: isDate(x.due) ? x.due : "", start: isDate(x.start) ? x.start : (old?.start || now.slice(0, 10)),
         kind, unit: clean(x.unit, 30), startValue: num(x.startValue), target: num(x.target),
         current: old && old.kind === kind && kind === "zahl" && x.current === undefined ? old.current : num(x.current ?? x.startValue),
-        steps, status: oneOf(x.status, ["aktiv", "erreicht", "pausiert", "archiviert"], "aktiv"),
+        steps, status: oneOf(x.status, ["aktiv", "erreicht", "pausiert", "archiviert", "uebernommen"], "aktiv"),
+        year: (() => { const y = parseInt(x.year, 10); if (y >= 2020 && y <= 2100) return y; if (isDate(x.due)) return Number(x.due.slice(0, 4)); return old?.year || new Date().getFullYear(); })(),
         ratings: old?.ratings || {}, log: old?.log || [],
         createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || now, updatedAt: now, updatedBy: me.name,
       };
@@ -576,6 +604,124 @@ export default async (req) => {
     case "deleteGoal": {
       await (await store("team")).delete("goal/" + clean(b.id, 40));
       return json({ ok: true });
+    }
+
+    /* ── Meetings & Protokolle (nur Board) ── */
+    case "meetings": {
+      const st = await store("team");
+      const slot = (await st.get("meetSlot", { type: "json" })) || { weekday: 2, time: "19:00", place: "", title: "Board-Meeting" };
+      return json({ meetings: await loadTeamItems("meet/"), slot });
+    }
+
+    case "saveMeetSlot": {
+      if (me.role !== "admin") return json({ error: "keine_berechtigung" }, 403);
+      const x = b.slot || {};
+      const slot = { weekday: Math.max(0, Math.min(6, parseInt(x.weekday, 10) || 0)), time: /^\d{2}:\d{2}$/.test(x.time) ? x.time : "19:00", place: clean(x.place, 160), title: clean(x.title, 80) || "Board-Meeting" };
+      await (await store("team")).setJSON("meetSlot", slot);
+      return json({ ok: true, slot });
+    }
+
+    case "saveMeeting": {
+      if (me.role === "lesen") return json({ error: "nur_ansehen" }, 403);
+      const x = b.meeting || {};
+      if (!isDate(x.date)) return json({ error: "datum" }, 400);
+      const st = await store("team");
+      const old = x.id ? await st.get("meet/" + clean(x.id, 40), { type: "json" }) : null;
+      const now = new Date().toISOString();
+      const removed = new Set((Array.isArray(b.removedAgenda) ? b.removedAgenda : []).map((v) => clean(v, 30)));
+      const item = (a) => ({ id: clean(a.id, 30) || "a" + rid(4), text: clean(a.text, 300), by: clean(a.by, 60), notes: clean(a.notes, 4000), done: !!a.done });
+      let agenda = (Array.isArray(x.agenda) ? x.agenda : []).slice(0, 60).map(item).filter((a) => a.text || a.notes);
+      // Punkte, die andere inzwischen ergänzt haben, nicht überschreiben
+      for (const a of old?.agenda || []) if (!agenda.some((z) => z.id === a.id) && !removed.has(a.id)) agenda.push(a);
+      const m = {
+        ...(old || {}),
+        id: old?.id || "m-" + Date.now().toString(36) + rid(2),
+        title: clean(x.title, 120) || "Board-Meeting", date: x.date, time: /^\d{2}:\d{2}$/.test(x.time) ? x.time : "", place: clean(x.place, 200),
+        status: oneOf(x.status, ["geplant", "abgeschlossen", "abgesagt"], "geplant"),
+        agenda, notes: clean(x.notes, 20000),
+        decisions: (Array.isArray(x.decisions) ? x.decisions : []).slice(0, 60).map((d) => ({ id: clean(d.id, 30) || "d" + rid(4), text: clean(d.text, 500) })).filter((d) => d.text),
+        actions: (Array.isArray(x.actions) ? x.actions : []).slice(0, 60).map((a) => ({ id: clean(a.id, 30) || "x" + rid(4), text: clean(a.text, 300), who: clean(a.who, 40) || "alle", due: isDate(a.due) ? a.due : "", taskId: clean(a.taskId, 40) })).filter((a) => a.text),
+        attendees: (Array.isArray(x.attendees) ? x.attendees : []).slice(0, 60).map((v) => clean(v, 40)).filter(Boolean),
+        guests: clean(x.guests, 300), goals: (Array.isArray(x.goals) ? x.goals : []).slice(0, 30).map((v) => clean(v, 40)).filter(Boolean),
+        createdBy: old?.createdBy || me.name, createdAt: old?.createdAt || now, updatedAt: now, updatedBy: me.name,
+      };
+      // Termin im Team-Kalender anlegen bzw. mitziehen
+      const calId = old?.calId || "c-" + Date.now().toString(36) + rid(2);
+      const prevCal = old?.calId ? await st.get("cal/" + calId, { type: "json" }) : null;
+      if (m.status === "abgesagt") { if (prevCal) await st.delete("cal/" + calId); m.calId = ""; }
+      else {
+        await st.setJSON("cal/" + calId, { ...(prevCal || {}), id: calId, title: m.title, type: "Treffen", date: m.date, endDate: "", allDay: !m.time, time: m.time, endTime: "", place: m.place, who: "alle",
+          note: "Tagesordnung & Protokoll: " + SITE + ADMIN_URL + "#meeting=" + m.id, remind: prevCal?.remind ?? "1d", meeting: m.id,
+          createdBy: prevCal?.createdBy || me.name, createdAt: prevCal?.createdAt || now, updatedAt: now });
+        m.calId = calId;
+      }
+      await st.setJSON("meet/" + m.id, m);
+      return json({ ok: true, meeting: m });
+    }
+
+    case "addAgenda": {
+      const st = await store("team");
+      const m = await st.get("meet/" + clean(b.id, 40), { type: "json" });
+      if (!m) return json({ error: "nicht_gefunden" }, 404);
+      const text = clean(b.text, 300);
+      if (!text) return json({ error: "text" }, 400);
+      m.agenda = [...(m.agenda || []), { id: "a" + rid(4), text, by: me.name, notes: "", done: false }].slice(0, 60);
+      m.updatedAt = new Date().toISOString(); m.updatedBy = me.name;
+      await st.setJSON("meet/" + m.id, m);
+      return json({ ok: true, meeting: m });
+    }
+
+    case "deleteMeeting": {
+      if (me.role === "lesen") return json({ error: "nur_ansehen" }, 403);
+      const st = await store("team");
+      const m = await st.get("meet/" + clean(b.id, 40), { type: "json" });
+      if (m?.calId) await st.delete("cal/" + m.calId);
+      await st.delete("meet/" + clean(b.id, 40));
+      return json({ ok: true });
+    }
+
+    case "meetingTasks": {
+      if (me.role === "lesen") return json({ error: "nur_ansehen" }, 403);
+      const st = await store("team");
+      const m = await st.get("meet/" + clean(b.id, 40), { type: "json" });
+      if (!m) return json({ error: "nicht_gefunden" }, 404);
+      const now = new Date().toISOString(); const created = [];
+      for (const a of m.actions || []) {
+        if (a.taskId) continue;
+        const task = { id: "t-" + Date.now().toString(36) + rid(3), title: a.text, note: `Aus dem Meeting „${m.title}“ vom ${m.date.split("-").reverse().join(".")}`, assignee: a.who || "alle", area: "Organisation",
+          due: a.due || "", prio: "normal", status: "offen", remind: a.due ? "1" : "", project: "", meeting: m.id, comments: [], createdBy: me.name, createdAt: now, updatedAt: now, updatedBy: me.name, doneAt: "" };
+        await st.setJSON("task/" + task.id, task); a.taskId = task.id; created.push(task);
+        if (task.assignee !== me.id) await notify(await recipients(task.assignee, me.id), { title: "📝 Neue Aufgabe aus dem Meeting", body: task.title, url: ADMIN_URL + "#task=" + task.id, tag: "task-" + task.id });
+      }
+      m.updatedAt = now; await st.setJSON("meet/" + m.id, m);
+      return json({ ok: true, meeting: m, tasks: created });
+    }
+
+    case "notifyMeeting": {
+      const st = await store("team");
+      const m = await st.get("meet/" + clean(b.id, 40), { type: "json" });
+      if (!m) return json({ error: "nicht_gefunden" }, 404);
+      const kind = b.kind === "protokoll" ? "protokoll" : "agenda";
+      const board = (await loadUsers()).filter((u) => u.active && !u.pending && (u.role === "admin" || u.board));
+      const link = SITE + ADMIN_URL + "#meeting=" + m.id;
+      const when = m.date.split("-").reverse().join(".") + (m.time ? ", " + m.time + " Uhr" : "") + (m.place ? " · " + m.place : "");
+      const esc = (t) => String(t).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+      const list = (arr) => arr.length ? "<ul style=\"margin:6px 0 0;padding-left:20px\">" + arr.map((t) => `<li style="margin:3px 0">${esc(t)}</li>`).join("") + "</ul>" : "";
+      const paras = kind === "agenda"
+        ? [`<b>${esc(m.title)}</b> · ${esc(when)}`, (m.agenda || []).length ? "Auf der Tagesordnung:" + list(m.agenda.map((a) => a.text)) : "Die Tagesordnung ist noch leer – ergänzt gerne vorab eure Punkte.", "Über den Knopf kannst du jederzeit eigene Punkte ergänzen."]
+        : [`<b>${esc(m.title)}</b> vom ${esc(when)}`, (m.decisions || []).length ? "Beschlüsse:" + list(m.decisions.map((d) => d.text)) : "", (m.actions || []).length ? "Aufgaben:" + list(m.actions.map((a) => a.text + (a.who && a.who !== "alle" ? " – " + (board.find((u) => u.id === a.who)?.name || "") : "") + (a.due ? " (bis " + a.due.split("-").reverse().join(".") + ")" : ""))) : "", "Das vollständige Protokoll findest du über den Knopf."].filter(Boolean);
+      let mailed = 0;
+      if (mailConfigured()) for (const u of board) {
+        if (!u.email) continue;
+        try {
+          const mm = simpleMail({ kicker: kind === "agenda" ? "Einladung · Board" : "Protokoll · Board", title: kind === "agenda" ? "Tagesordnung: " + m.title : "Protokoll: " + m.title, paragraphs: paras, button: kind === "agenda" ? "Tagesordnung öffnen" : "Protokoll öffnen", buttonUrl: link, footer: "Nur für Mitglieder des Boards von Newness of Life." });
+          if (await sendMail({ to: u.email, name: u.name, subject: (kind === "agenda" ? "Tagesordnung: " : "Protokoll: ") + m.title + " – " + m.date.split("-").reverse().join("."), html: mm.html, text: mm.text, tag: "meeting" })) mailed++;
+        } catch (err) { console.error("meet-mail", err); }
+      }
+      await notify(board.map((u) => u.id).filter((id) => id !== me.id), { title: kind === "agenda" ? "🗓️ " + m.title + ": Tagesordnung" : "📄 Protokoll: " + m.title, body: when, url: ADMIN_URL + "#meeting=" + m.id, tag: "meet-" + m.id });
+      m.sent = { ...(m.sent || {}), [kind]: new Date().toISOString() };
+      await st.setJSON("meet/" + m.id, m);
+      return json({ ok: true, mailed, total: board.length, meeting: m });
     }
 
     case "renewIcal":
