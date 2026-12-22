@@ -104,7 +104,7 @@ export function signData(obj) { const p = Buffer.from(JSON.stringify(obj)).toStr
 export const readTokenData = (t) => readToken(t);
 // Diese Adressen dürfen sich per E-Mail-Link als Haupt-Admin einrichten (auch ohne vorhandenes Konto)
 // Weitere Adressen über die Netlify-Variable ADMIN_EMAILS (durch Komma getrennt).
-export const bootstrapAdmins = () => (env("ADMIN_EMAILS") || "newnessoflife@clgi.org").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+export const bootstrapAdmins = () => (env("ADMIN_EMAILS") || "newnessoflife@clgi.org,emmanuel.quainoo@clgi.org").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
 
 // Liefert die angemeldete Person – oder null. Gesperrte/gelöschte Konten fliegen sofort raus.
 export async function session(token) {

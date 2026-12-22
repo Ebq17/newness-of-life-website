@@ -137,7 +137,8 @@ export default async (req) => {
     let u = list.find((x) => x.email === d.m);
     if (!u && bootstrapAdmins().includes(d.m)) {
       // Erster Login eines Haupt-Admins: Konto automatisch anlegen
-      u = { id: "u-" + rid(5), name: d.m.split("@")[0], username: makeUsername(list, d.m.split("@")[0]), email: d.m, bereich: "", color: "", phone: "",
+      const nm = d.m === "emmanuel.quainoo@clgi.org" ? "Emmanuel Quainoo" : d.m.split("@")[0];
+      u = { id: "u-" + rid(5), name: nm, username: makeUsername(list, d.m.split("@")[0]), email: d.m, bereich: "", color: "", phone: "",
         role: "admin", active: true, pending: false, pw: "", mustChange: true, ver: 0, createdAt: new Date().toISOString() };
       list.push(u); await saveUsers(list);
     }
