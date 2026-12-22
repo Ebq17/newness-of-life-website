@@ -69,6 +69,74 @@ export async function loadEvents() {
   } catch { return []; }
 }
 
+/* ── Externe Kalender (öffentliche iCal-Feeds, z. B. CLGI Europa) ── */
+export const DEFAULT_EXT_CALS = [{ id: "clgi-europa", name: "CLGI Europa", color: "#6B4FA0", url: "https://calendar.google.com/calendar/ical/europe.media%40clgi.org/public/basic.ics" }];
+function icsUnfold(t) { return t.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, ""); }
+const icsText = (v) => String(v || "").replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1").trim();
+function icsTime(val, params) {
+  // → { date: "YYYY-MM-DD", time: "HH:MM" | "" } in Berliner Zeit
+  const m = String(val).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+  if (!m) return null;
+  if (!m[4] || /VALUE=DATE(?!-)/.test(params)) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: "" };
+  if (m[7]) {
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+    const f = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+    return { date: f.slice(0, 10), time: f.slice(11, 16) };
+  }
+  return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}` }; // TZID Europe/… = Berliner Zeit
+}
+function addIso(iso, days) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
+function addMonths(iso, n) { const [y, mo, d] = iso.split("-").map(Number); const x = new Date(Date.UTC(y, mo - 1 + n, d, 12)); return x.getUTCDate() === d ? x.toISOString().slice(0, 10) : null; }
+export function parseIcs(text, cal, from, to) {
+  const out = [];
+  for (const block of icsUnfold(text).split("BEGIN:VEVENT").slice(1)) {
+    const body = block.split("END:VEVENT")[0]; const f = {}; const ex = new Set();
+    for (const line of body.split("\n")) {
+      const i = line.indexOf(":"); if (i < 1) continue;
+      const [name, ...pp] = line.slice(0, i).split(";"); const val = line.slice(i + 1); const params = pp.join(";");
+      if (name === "EXDATE") val.split(",").forEach((v) => { const t = icsTime(v, params); if (t) ex.add(t.date); });
+      else if (!f[name]) f[name] = { val, params };
+    }
+    if (/CANCELLED/i.test(f.STATUS?.val || "")) continue;
+    const st = f.DTSTART && icsTime(f.DTSTART.val, f.DTSTART.params); if (!st) continue;
+    let en = f.DTEND && icsTime(f.DTEND.val, f.DTEND.params);
+    if (en && !st.time && en.date > st.date) en = { date: addIso(en.date, -1), time: "" }; // ganztägig: Ende exklusiv
+    const span = en ? Math.round((Date.parse(en.date) - Date.parse(st.date)) / 864e5) : 0;
+    const base = { cal: cal.id, calName: cal.name, color: cal.color, title: icsText(f.SUMMARY?.val) || "Termin", time: st.time, endTime: en && en.date === st.date ? en.time : "",
+      place: icsText(f.LOCATION?.val).slice(0, 200), note: icsText(f.DESCRIPTION?.val).replace(/<[^>]+>/g, " ").slice(0, 1200), url: (icsText(f.URL?.val).match(/^https?:\/\/\S+/) || [""])[0], uid: icsText(f.UID?.val) };
+    const push = (date) => { if (ex.has(date)) return; const endDate = span > 0 ? addIso(date, span) : ""; if ((endDate || date) < from || date > to) return; out.push({ ...base, id: "x-" + cal.id + "-" + (base.uid || base.title).slice(0, 40).replace(/[^\w-]/g, "") + "-" + date, date, endDate }); };
+    const rr = f.RRULE?.val;
+    if (!rr) { push(st.date); continue; }
+    const r = Object.fromEntries(rr.split(";").map((x) => x.split("=")));
+    const iv = Math.max(1, parseInt(r.INTERVAL, 10) || 1), count = parseInt(r.COUNT, 10) || 400;
+    const until = r.UNTIL ? icsTime(r.UNTIL.slice(0, 15).replace(/Z?$/, r.UNTIL.endsWith("Z") ? "Z" : ""), "")?.date || to : to;
+    let d = st.date, n = 0, guard = 0;
+    while (d && d <= until && d <= to && n < count && guard++ < 800) {
+      push(d); n++;
+      d = r.FREQ === "DAILY" ? addIso(d, iv) : r.FREQ === "WEEKLY" ? addIso(d, 7 * iv) : r.FREQ === "MONTHLY" ? addMonths(d, iv) : r.FREQ === "YEARLY" ? addMonths(d, 12 * iv) : null;
+    }
+  }
+  return out;
+}
+export async function loadExternal() {
+  const st = await store("team");
+  const cals = (await st.get("extCals", { type: "json" })) || DEFAULT_EXT_CALS;
+  const today = new Date().toISOString().slice(0, 10), from = addIso(today, -120), to = addIso(today, 430);
+  const all = [];
+  for (const cal of cals.filter((c) => c.url && c.active !== false)) {
+    const key = "extCache/" + cal.id; let cache = await st.get(key, { type: "json" });
+    if (!cache || Date.now() - cache.at > 3 * 3600_000) {
+      try {
+        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 6000);
+        const r = await fetch(cal.url, { signal: ctrl.signal, headers: { accept: "text/calendar" } }); clearTimeout(t);
+        if (r.ok) { const text = await r.text(); if (/BEGIN:VCALENDAR/.test(text)) { cache = { at: Date.now(), items: parseIcs(text, cal, from, to) }; await st.setJSON(key, cache); } }
+      } catch (e) { console.error("ext-cal", cal.id, e?.message); }
+    }
+    if (cache?.items) all.push(...cache.items.map((x) => ({ ...x, color: cal.color, calName: cal.name })));
+  }
+  return { cals: cals.map(({ id, name, color, url, active }) => ({ id, name, color, url, active: active !== false })), items: all };
+}
+
 /* ── Admin-Login ──────────────────────────────────────────────── */
 const env = (k) => (globalThis.Netlify?.env?.get?.(k) ?? process.env[k] ?? "");
 

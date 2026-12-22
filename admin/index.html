@@ -541,6 +541,12 @@ header{border-bottom:3px solid var(--ember)}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .nol-hide{display:none!important}
+.ec-list{display:grid;gap:8px}
+.ec{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.ec i{width:12px;height:12px;border-radius:50%;flex:none}
+.ec b{font-weight:600}
+.ec small{color:var(--muted);display:block;font-size:12px}
+.ec .sp{flex:1;min-width:0}
 /* ══ Ziele ══ */
 .gl-review{border-left:3px solid var(--ember)}
 .gl-review h2{margin:4px 0 6px}
@@ -928,6 +934,11 @@ header{border-bottom:3px solid var(--ember)}
         <button class="x adminonly" id="cl-renew" type="button" style="justify-self:start">Neuen Link erzeugen (alter Link funktioniert dann nicht mehr)</button>
       </div>
     </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><p class="eyebrow">Wird automatisch eingeblendet</p><h2>Verbundene Kalender</h2></div><button class="btn ghost sm adminonly" id="ec-add" type="button">+ Kalender verbinden</button></div>
+    <p class="muted">Termine aus diesen Kalendern erscheinen hier im Team-Kalender (nur lesen, aktualisiert sich alle paar Stunden). Geht mit jedem öffentlichen Google-, Outlook- oder iCal-Kalender.</p>
+    <div class="ec-list" id="ec-list"></div>
   </div>
 </div>
 
@@ -1391,6 +1402,23 @@ header{border-bottom:3px solid var(--ember)}
   <div class="row"><button class="btn" type="submit">Speichern</button></div>
 </form></dialog>
 
+<dialog id="ex-dlg" class="small"><div class="dlg">
+  <div class="dlg-h"><div><p class="eyebrow" id="ex-cal"></p><h2 id="ex-title" style="font-size:20px"></h2></div><button class="x" type="button" data-close>Schließen</button></div>
+  <p id="ex-when" style="margin:0;font-weight:600"></p>
+  <p class="muted" id="ex-place" style="margin:0"></p>
+  <p class="muted" id="ex-note" style="margin:0;white-space:pre-line;max-height:220px;overflow:auto;font-size:13.5px"></p>
+  <div class="row"><a class="btn ghost sm" id="ex-map" target="_blank" rel="noopener">Route</a><a class="btn ghost sm" id="ex-url" target="_blank" rel="noopener">Mehr Infos</a></div>
+  <p class="muted" style="font-size:12px;margin:0">Dieser Termin kommt aus einem verbundenen Kalender und kann nur dort geändert werden.</p>
+</div></dialog>
+<dialog id="ec-dlg" class="small"><form class="dlg" id="ec-form" method="dialog" novalidate>
+  <div class="dlg-h"><h2>Kalender verbinden</h2><button class="x" type="button" data-close>Schließen</button></div>
+  <div class="fgrid">
+    <label class="f s4" for="ec-name">Name<input id="ec-name" type="text" maxlength="40" placeholder="z. B. CLGI Europa"></label>
+    <label class="f s4" for="ec-url">iCal-Adresse<input id="ec-url" type="url" placeholder="https://calendar.google.com/calendar/ical/…/public/basic.ics"><small>Google Kalender: Einstellungen → Kalender → „Öffentliche Adresse im iCal-Format“</small></label>
+    <label class="f" for="ec-color">Farbe<input id="ec-color" type="color" value="#2F5D8A" style="height:44px;padding:4px"></label>
+  </div>
+  <div class="row"><button class="btn" type="submit">Verbinden</button><p class="msg" id="ec-msg"></p></div>
+</form></dialog>
 <div id="tafel" hidden>
   <div class="top"><div><p class="eyebrow" style="color:rgba(255,255,255,.6);margin-bottom:12px">Newness of Life · Wir beten für</p><h2>Gebetspunkte</h2></div>
     <div class="row noprint"><button class="btn" type="button" onclick="window.print()">Drucken</button><button class="btn" type="button" id="tafel-close">Schließen</button></div></div>
@@ -1909,12 +1937,12 @@ const peopleOpts = () => [["alle", "Alle"], ...T.users.map((u) => [u.id, u.name]
 async function loadTeam() {
   try {
     const [tm, tk, cl, pj, ct, gl] = await Promise.all([api("team"), api("tasks"), api("calendar"), api("projects"), api("content"), api("goals").catch(() => ({ goals: [] }))]);
-    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, icalKey: cl.icalKey, projects: pj.projects, content: ct, goals: gl.goals || [] };
+    T = { ...tm, tasks: tk.tasks, entries: cl.entries, events: cl.events, ext: cl.external || [], extCals: cl.extCals || [], icalKey: cl.icalKey, projects: pj.projects, content: ct, goals: gl.goals || [] };
     ALLUSERS = ME?.role === "admin" ? (await api("users")).users : T.users;
     await loadMeetings();
   } catch (e) { if (e.message !== "login") toast("Team-Daten konnten nicht geladen werden."); }
 }
-function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); renderGoals(); renderOvGoals(); renderMeetings(); }
+function renderTeamAll() { renderTasks(); renderCal(); renderTeam(); renderContent(); renderOvTeam(); renderPlan(); renderGoals(); renderOvGoals(); renderMeetings(); renderExtCals(); }
 document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
 /* ── Aufgaben ── */
@@ -2055,10 +2083,21 @@ function itemsOn(day) {
   const out = [];
   T.entries.filter((c) => c.date <= day && day <= (c.endDate || c.date)).forEach((c) => out.push({ k: "team", time: c.time, title: c.title, ref: c }));
   T.events.filter((e) => e.date === day).forEach((e) => out.push({ k: "web", time: e.time, title: e.title, ref: e }));
+  (T.ext || []).filter((e) => e.date <= day && day <= (e.endDate || e.date)).forEach((e) => out.push({ k: "ext", time: e.time, title: e.title, ref: e }));
   T.tasks.filter((t) => t.due === day && t.status !== "erledigt").forEach((t) => out.push({ k: "task", time: "", title: "✓ " + t.title, ref: t }));
   return out.sort((a, b) => (a.k === "task") - (b.k === "task") || (a.time || "").localeCompare(b.time || ""));
 }
-function openItem(it) { if (it.k === "team") openCal(it.ref); else if (it.k === "task") openTask(it.ref); else goTab("events"); }
+function openItem(it) { if (it.k === "team") openCal(it.ref); else if (it.k === "task") openTask(it.ref); else if (it.k === "ext") openExt(it.ref); else goTab("events"); }
+function openExt(e) {
+  const d = $("ex-dlg"); $("ex-cal").textContent = e.calName || "Externer Kalender"; $("ex-cal").style.color = e.color || "";
+  $("ex-title").textContent = e.title;
+  $("ex-when").textContent = pd(e.date).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }) + (e.endDate ? " – " + pd(e.endDate).toLocaleDateString("de-DE", { day: "2-digit", month: "long" }) : "") + (e.time ? " · " + e.time + (e.endTime ? "–" + e.endTime : "") + " Uhr" : " · ganztägig");
+  $("ex-place").textContent = e.place || ""; $("ex-place").hidden = !e.place;
+  $("ex-note").textContent = e.note || ""; $("ex-note").hidden = !e.note;
+  $("ex-url").hidden = !e.url; if (e.url) $("ex-url").href = e.url;
+  $("ex-map").hidden = !e.place; if (e.place) $("ex-map").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.place);
+  d.showModal();
+}
 let CVIEW = "monat", CD = null;
 const monthKey = (d) => isoDay(d).slice(0, 7);
 function monthTasks(ym) { return T.tasks.filter((t) => t.due && t.due.slice(0, 7) === ym); }
@@ -2096,6 +2135,7 @@ function renderCal() {
     const items = itemsOn(iso);
     items.slice(0, 3).forEach((it) => {
       const e = el("div", "ce" + (it.k === "web" ? " web" : it.k === "task" ? " task" : ""));
+      if (it.k === "ext") { e.style.borderLeftColor = it.ref.color; e.style.background = it.ref.color + "14"; }
       if (it.k === "team") { e.style.borderLeftColor = typeColor(it.ref.type); if (it.ref.type === "Entfällt") e.classList.add("gone"); }
       if (it.time) e.appendChild(el("span", "tm", it.time)); e.appendChild(document.createTextNode(it.k === "task" ? it.ref.title : it.title)); e.title = (it.time ? it.time + " · " : "") + it.title;
       e.onclick = (ev) => { ev.stopPropagation(); openItem(it); }; cell.appendChild(e);
@@ -2114,6 +2154,7 @@ function agendaItems(days) {
   const from = TODAY(), to = addDays(from, days), out = [];
   T.entries.filter((c) => (c.endDate || c.date) >= from && c.date <= to).forEach((c) => out.push({ k: "team", date: c.date < from ? from : c.date, time: c.time, title: c.title, sub: [c.thema, c.place || (c.time ? "" : "Ort & Uhrzeit folgen")].filter(Boolean).join(" · "), ref: c }));
   T.events.filter((e) => e.date >= from && e.date <= to).forEach((e) => out.push({ k: "web", date: e.date, time: e.time, title: e.title, sub: ["Event", e.place].filter(Boolean).join(" · "), ref: e }));
+  (T.ext || []).filter((e) => (e.endDate || e.date) >= from && e.date <= to).forEach((e) => out.push({ k: "ext", date: e.date < from ? from : e.date, time: e.time, title: e.title, sub: e.place || "", ref: e }));
   return out.sort((a, b) => (a.date + (a.time || "00:00")).localeCompare(b.date + (b.time || "00:00")));
 }
 function renderAgenda(box, days, max) {
@@ -2124,6 +2165,7 @@ function renderAgenda(box, days, max) {
     const d = pd(it.date); const dd = el("div", "d"); dd.append(el("b", null, String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "."), document.createTextNode(WDL[d.getDay()].slice(0, 2) + (it.time ? " · " + it.time : " · ganztägig")));
     const t = el("div", "t"); t.append(el("b", null, it.title), el("span", "muted", it.sub)); r.append(dd, t);
     if (it.k === "web") r.appendChild(el("span", "pill red", "Website"));
+    else if (it.k === "ext") { const ch = el("span", "tchip", it.ref.calName); ch.style.background = it.ref.color; r.appendChild(ch); }
     else { const ch = el("span", "tchip", it.ref.type); ch.style.background = typeColor(it.ref.type); r.appendChild(ch); }
     box.appendChild(r);
   });
@@ -2153,7 +2195,7 @@ function renderMonthBar() {
   if (open.length > 6) bar.appendChild(el("span", "muted", "+ " + (open.length - 6) + " weitere"));
   if (!RO()) { const b = el("button", "btn ghost sm", "+ Aufgabe für " + MONL[CM.getMonth()]); b.type = "button"; b.onclick = () => addMonthTodo(ym); bar.appendChild(b); }
 }
-function dotColor(it) { return it.k === "web" ? "#C8102E" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); }
+function dotColor(it) { return it.k === "ext" ? it.ref.color : it.k === "web" ? "#C8102E" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); }
 function renderYear() {
   const box = $("cl-year"); box.textContent = ""; const Y = CM.getFullYear(), today = TODAY();
   for (let m = 0; m < 12; m++) {
@@ -2198,10 +2240,10 @@ function renderDay() {
     const r = el("div", "it" + (it.k === "task" ? " task" : "")); r.style.borderLeftColor = dotColor(it);
     r.appendChild(el("span", "tm", it.time || (it.k === "task" ? "fällig" : "ganztägig")));
     const t = el("div"); t.appendChild(el("b", null, it.title));
-    const sub = it.k === "team" ? [it.ref.type, it.ref.place, it.ref.thema].filter(Boolean).join(" · ") : it.k === "web" ? ["Website-Event", it.ref.place].filter(Boolean).join(" · ") : (userById(it.ref.assignee)?.name || (it.ref.assignee === "alle" ? "Alle" : ""));
+    const sub = it.k === "team" ? [it.ref.type, it.ref.place, it.ref.thema].filter(Boolean).join(" · ") : it.k === "web" ? ["Website-Event", it.ref.place].filter(Boolean).join(" · ") : it.k === "ext" ? [it.ref.calName, it.ref.place].filter(Boolean).join(" · ") : (userById(it.ref.assignee)?.name || (it.ref.assignee === "alle" ? "Alle" : ""));
     if (sub) { t.appendChild(el("br")); t.appendChild(el("small", "muted", sub)); }
     r.appendChild(t); r.onclick = () => openItem(it);
-    if (!RO() && it.k !== "web") { const x = el("button", "del", "Löschen"); x.type = "button"; x.title = "Löschen";
+    if (!RO() && it.k !== "web" && it.k !== "ext") { const x = el("button", "del", "Löschen"); x.type = "button"; x.title = "Löschen";
       x.onclick = async (ev) => { ev.stopPropagation();
         if (it.k === "team") return askDeleteEntry(it.ref);
         if (!confirm(`Aufgabe „${it.ref.title}“ löschen?`)) return;
@@ -2519,7 +2561,7 @@ function mobileCal() {
     const iso = isoDay(new Date(CM.getFullYear(), CM.getMonth(), d)); const items = itemsOn(iso); if (!items.length) continue; any = true;
     const row = el("div", "mday" + (iso === today ? " today" : "")); const dd = el("div", "dd", String(d)); dd.appendChild(el("small", null, WD[pd(iso).getDay()])); row.appendChild(dd);
     const its = el("div", "its");
-    items.forEach((it) => { const x = el("div", "it"); x.style.borderLeftColor = it.k === "web" ? "var(--ember)" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); if (it.k === "task") { x.style.background = "#FFF1CC"; x.style.color = "#5C3D00"; }
+    items.forEach((it) => { const x = el("div", "it"); x.style.borderLeftColor = it.k === "ext" ? it.ref.color : it.k === "web" ? "var(--ember)" : it.k === "task" ? "#C08A00" : typeColor(it.ref.type); if (it.k === "task") { x.style.background = "#FFF1CC"; x.style.color = "#5C3D00"; }
       if (it.k === "team" && it.ref.type === "Entfällt") x.style.textDecoration = "line-through";
       if (it.time) x.appendChild(el("span", "tm", it.time)); x.appendChild(el("span", null, it.title)); x.onclick = () => openItem(it); its.appendChild(x); });
     row.appendChild(its); box.appendChild(row);
@@ -3239,6 +3281,28 @@ function renderOvGoals() {
   act.forEach((g) => { const [st] = goalState(g); const b = el("button", "ov-goal"); b.type = "button"; b.append(ring(goalPct(g), GCOL[st], 92, "", true), el("span", null, g.title));
     b.onclick = () => { goTab("goals"); setTimeout(() => $("goal-" + g.id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80); }; box.appendChild(b); });
 }
+
+/* Verbundene Kalender (extern) */
+function renderExtCals() {
+  const box = $("ec-list"); if (!box) return; box.textContent = "";
+  const cals = T.extCals || [];
+  if (!cals.length) { box.appendChild(el("p", "empty", "Noch kein Kalender verbunden.")); return; }
+  cals.forEach((c) => {
+    const r = el("div", "ec"); const dot = el("i"); dot.style.background = c.color;
+    const n = (T.ext || []).filter((e) => e.cal === c.id && e.date >= TODAY()).length;
+    const t = el("div", "sp"); t.append(el("b", null, c.name), el("small", null, n + " kommende Termine"));
+    r.append(dot, t);
+    if (ME?.role === "admin") { const x = el("button", "x", "Trennen"); x.type = "button"; x.onclick = async () => { if (!confirm("Kalender „" + c.name + "“ trennen? Die Termine verschwinden dann aus dem Team-Kalender.")) return;
+      try { await api("saveExtCals", { cals: cals.filter((z) => z.id !== c.id) }); await loadTeam(); renderTeamAll(); toast("Getrennt"); } catch { toast("Hat nicht geklappt"); } }; r.appendChild(x); }
+    box.appendChild(r);
+  });
+}
+$("ec-add").addEventListener("click", () => { $("ec-form").reset(); $("ec-msg").textContent = ""; $("ec-dlg").showModal(); });
+$("ec-form").addEventListener("submit", async (e) => { e.preventDefault();
+  const url = $("ec-url").value.trim(), name = $("ec-name").value.trim() || "Kalender";
+  if (!/^(https|webcal):\/\/\S+$/i.test(url)) { $("ec-msg").textContent = "Bitte die iCal-Adresse (beginnt mit https://) einfügen."; return; }
+  try { await api("saveExtCals", { cals: [...(T.extCals || []), { name, url, color: $("ec-color").value }] }); $("ec-dlg").close(); await loadTeam(); renderTeamAll(); toast("Kalender verbunden"); }
+  catch { $("ec-msg").textContent = "Konnte nicht speichern."; } });
 
 /* ══ Meetings & Protokolle (nur Board) ══ */
 const MT = { list: [], slot: { weekday: 2, time: "19:00", place: "", title: "Board-Meeting" }, cur: null, removed: [], timer: null, saving: false, again: false };

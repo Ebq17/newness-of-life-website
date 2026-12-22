@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import {
   json, readBody, clean, oneOf, store, listKeys, getMany, rid,
-  loadEvents, checkPassword, makeToken, readTokenData, signData, session, mailConfigured, sendMail, welcomeMail, simpleMail, adminInbox, SITE, bootstrapAdmins,
+  loadEvents, loadExternal, checkPassword, makeToken, readTokenData, signData, session, mailConfigured, sendMail, welcomeMail, simpleMail, adminInbox, SITE, bootstrapAdmins,
   driveSend, driveConfigured, DOC_CATS, DEFAULT_LINKS, buildBackup,
   ROLES, loadContent, hashPw, verifyPw, loadUsers, saveUsers, publicUser,
   TASK_STATUS, TASK_AREAS, CAL_TYPES, loadTeamItems, icalKey,
@@ -388,7 +388,9 @@ export default async (req) => {
     case "calendar": {
       const entries = await loadTeamItems("cal/");
       const events = (await loadEvents()).map((e) => ({ id: e.id, title: e.title, date: e.date, time: e.time, endTime: e.endTime, place: e.place, published: e.published }));
-      return json({ entries, events, icalKey: await icalKey() });
+      let external = { cals: [], items: [] };
+      try { external = await loadExternal(); } catch (e) { console.error("ext", e?.message); }
+      return json({ entries, events, external: external.items, extCals: external.cals, icalKey: await icalKey() });
     }
 
     case "saveCal": {
@@ -722,6 +724,18 @@ export default async (req) => {
       m.sent = { ...(m.sent || {}), [kind]: new Date().toISOString() };
       await st.setJSON("meet/" + m.id, m);
       return json({ ok: true, mailed, total: board.length, meeting: m });
+    }
+
+    case "saveExtCals": {
+      if (me.role !== "admin") return json({ error: "keine_berechtigung" }, 403);
+      const cals = (Array.isArray(b.cals) ? b.cals : []).slice(0, 10).map((c, i) => ({
+        id: (clean(c.id, 40) || "cal-" + rid(3)).replace(/[^\w-]/g, ""), name: clean(c.name, 40) || "Kalender " + (i + 1), color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : "#6B4FA0",
+        url: (() => { let u = clean(c.url, 500).replace(/^webcal:/i, "https:"); return /^https:\/\/\S+$/.test(u) ? u : ""; })(), active: c.active !== false,
+      })).filter((c) => c.url);
+      const st = await store("team");
+      await st.setJSON("extCals", cals);
+      for (const c of cals) await st.delete("extCache/" + c.id);
+      return json({ ok: true, cals });
     }
 
     case "renewIcal":
