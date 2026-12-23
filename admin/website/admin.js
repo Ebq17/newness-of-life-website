@@ -320,7 +320,7 @@
     function drawPreview() {
       var link = document.getElementById('dz-font');
       if (d.font !== 'Poppins') {
-        var href = 'https://fonts.googleapis.com/css2?family=' + d.font.replace(/ /g, '+') + ':wght@400;700;800&display=swap';
+        var href = '/fonts/design/' + d.font.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.css'; // lokal, keine Verbindung zu Google
         if (!link) { link = el('link', { id: 'dz-font', rel: 'stylesheet', href: href }); document.head.appendChild(link); } else link.href = href;
       }
       var r = (parseInt(d.radius, 10) || 0) + 'px';

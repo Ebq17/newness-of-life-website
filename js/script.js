@@ -1,4 +1,23 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // Google Maps erst nach Klick laden (Zwei-Klick-Lösung, vorher keine Verbindung zu Google)
+    document.querySelectorAll('.map-consent').forEach(function (box) {
+        var btn = box.querySelector('.map-consent-btn');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            var f = document.createElement('iframe');
+            f.src = box.getAttribute('data-map-src');
+            f.title = box.getAttribute('data-map-title') || 'Karte';
+            f.loading = 'lazy';
+            f.referrerPolicy = 'no-referrer-when-downgrade';
+            f.setAttribute('allowfullscreen', '');
+            f.className = 'map-embed';
+            box.innerHTML = '';
+            box.classList.remove('map-consent');
+            box.appendChild(f);
+            f.focus();
+        });
+    });
+
     const pagePath = window.location.pathname.split('/').pop();
     const searchParams = new URLSearchParams(window.location.search);
     const isCmsPreview = searchParams.has('cms-preview');

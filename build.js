@@ -342,7 +342,8 @@ function themeHead(design) {
   if (changed('text_color') && !changed('footer_color')) css.push(`.site-footer{background-color:${THEME_DEFAULTS.footer_color}!important}`);
   if (changed('page_color')) css.push(`body{background-color:${d.page_color}}`);
   let head = '';
-  if (changed('font')) head += `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${d.font.replace(/ /g, '+')}:wght@400;600;700;800&display=swap">`;
+  // Schriften liegen lokal unter /fonts/design (keine Verbindung zu Google)
+  if (changed('font')) head += `<link rel="stylesheet" href="/fonts/design/${d.font.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.css">`;
   if (css.length) head += `<style id="nol-design">${css.join('\n')}</style>`;
   return head;
 }

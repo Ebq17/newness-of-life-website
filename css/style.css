@@ -2134,3 +2134,15 @@ body.cms-preview .cms-selected-field {
   outline: 2px solid rgba(16, 185, 129, 0.9);
   outline-offset: 4px;
 }
+
+/* Google Maps erst nach Klick (Datenschutz) */
+.map-consent{display:flex;align-items:center;justify-content:center;min-height:300px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;padding:24px;text-align:center}
+.map-consent-box{max-width:440px;display:grid;gap:12px;justify-items:center;color:#374151;font-size:.95rem;line-height:1.55}
+.map-consent-box i{font-size:2rem;color:#4b5563}
+.map-consent-box p{margin:0}
+.map-consent-box a{color:#1d4ed8;text-decoration:underline}
+.map-consent-btn{font:inherit;font-weight:600;background:#111827;color:#fff;border:0;border-radius:999px;padding:.7em 1.4em;cursor:pointer}
+.map-consent-btn:hover{background:#1f2937}
+.map-consent-btn:focus-visible,.map-consent-box a:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+/* Sichtbarer Tastatur-Fokus (Barrierefreiheit) */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
